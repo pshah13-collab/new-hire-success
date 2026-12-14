@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DuePill } from "@/components/Badges";
 import Notice from "@/components/Notice";
+import { isOverdue } from "@/lib/risk";
 import { fmtDate, daysUntil } from "@/lib/format";
 
 export type TaskItem = {
@@ -142,7 +143,7 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
           <li className="px-5 py-6 text-sm text-slate-500">No tasks yet. Add the first one.</li>
         )}
         {tasks.map((task) => {
-          const overdue = !task.completed && daysUntil(task.dueDate) < 0;
+          const overdue = !task.completed && isOverdue(task.dueDate);
           return (
             <li key={task.id} className={`flex items-start gap-3 px-5 py-3 ${task.completed ? "bg-slate-50/60" : ""}`}>
               <button

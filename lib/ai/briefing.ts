@@ -9,6 +9,7 @@
 // version is used unchanged.
 
 import { daysOnBoard, daysUntil } from "@/lib/format";
+import { isOverdue } from "@/lib/risk";
 import { aiEnabled, llmComplete, parseJsonFromLlm } from "./provider";
 import { analyzeComment } from "./analysis";
 import type { CommentAnalysis, HireBriefingData, RecommendedAction } from "./types";
@@ -63,7 +64,7 @@ export function latestCompletedCheckIn(
 
 export function overdueTaskTitles(hire: BriefingHire, now = new Date()): string[] {
   return hire.tasks
-    .filter((t) => !t.completed && new Date(t.dueDate) < now)
+    .filter((t) => !t.completed && isOverdue(t.dueDate, now))
     .map((t) => t.title);
 }
 
@@ -361,7 +362,7 @@ export async function generateHireBriefing(
     tasks: facts.tasks.map((t) => ({
       title: t.title,
       completed: t.completed,
-      overdue: !t.completed && new Date(t.dueDate) < new Date(),
+      overdue: !t.completed && isOverdue(t.dueDate),
     })),
     checkIns: facts.checkIns.map((c) => ({
       day: c.dayNumber,

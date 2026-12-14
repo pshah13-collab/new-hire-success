@@ -1,5 +1,6 @@
 import type { HireStatus } from "@prisma/client";
 import { daysUntil } from "@/lib/format";
+import { OVERDUE_GRACE_DAYS } from "@/lib/risk";
 
 // Marks hard-to-replace roles (leads, managers, scarce skills) that get
 // priority retention treatment: stricter risk bar, top of every list.
@@ -63,10 +64,16 @@ export function ScorePill({ score, label }: { score: number; label?: string }) {
 export function DuePill({ dueDate, completed }: { dueDate: Date | string; completed: boolean }) {
   const days = daysUntil(dueDate);
   if (completed) return null;
-  if (days < 0)
+  if (days < -OVERDUE_GRACE_DAYS)
     return (
       <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
         Overdue by {Math.abs(days)}d
+      </span>
+    );
+  if (days < 0)
+    return (
+      <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+        Due {Math.abs(days)}d ago
       </span>
     );
   if (days === 0)

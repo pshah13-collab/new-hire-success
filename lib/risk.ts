@@ -14,6 +14,10 @@
 
 export const LOW_SCORE_THRESHOLD = 2;
 export const OVERDUE_TASK_THRESHOLD = 2;
+// A task or action that just passed its due date is not a signal yet —
+// everyone gets a short grace window (e.g. a hire added today is not
+// flagged for paperwork due today) before it counts as overdue.
+export const OVERDUE_GRACE_DAYS = 2;
 // High-stake roles (leads, managers, hard-to-replace skills) are held to
 // a stricter bar — a middling 3/5 counts as a warning and a single
 // overdue task is enough to flag.
@@ -43,8 +47,14 @@ export type RiskHire = {
   checkIns: RiskCheckIn[];
 };
 
+import { daysUntil } from "@/lib/format";
+
+export function isOverdue(due: Date | string, now: Date = new Date()): boolean {
+  return daysUntil(due, now) < -OVERDUE_GRACE_DAYS;
+}
+
 export function overdueTasks(hire: RiskHire, now: Date = new Date()): RiskTask[] {
-  return hire.tasks.filter((t) => !t.completed && new Date(t.dueDate) < now);
+  return hire.tasks.filter((t) => !t.completed && isOverdue(t.dueDate, now));
 }
 
 export function lowScores(

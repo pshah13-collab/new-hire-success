@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { assessRisk, checkInAverage, overdueTasks } from "@/lib/risk";
+import { assessRisk, checkInAverage, overdueTasks, isOverdue } from "@/lib/risk";
 import { managerPatterns, departmentPatterns, quietDepartures, quietDepartureManagerPatterns } from "@/lib/ai/patterns";
 import { RiskBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard, fmtShortDate } from "@/lib/format";
@@ -82,7 +82,7 @@ async function DashboardContent() {
     .flatMap((h) => h.actions)
     .filter((a) => a.status === "OPEN" || a.status === "IN_PROGRESS");
   const overdueActions = openActions.filter(
-    (a) => a.dueDate && new Date(a.dueDate) < new Date()
+    (a) => a.dueDate && isOverdue(a.dueDate)
   );
 
   // Cross-hire patterns — the "it's not the hires, it's the manager" signal.

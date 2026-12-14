@@ -10,7 +10,7 @@
 // action completion, hire status, departure date/reason). Nothing extra
 // is stored.
 
-import { OVERDUE_TASK_THRESHOLD, LOW_SCORE_THRESHOLD } from "@/lib/risk";
+import { OVERDUE_TASK_THRESHOLD, LOW_SCORE_THRESHOLD, isOverdue } from "@/lib/risk";
 
 export type OutcomeTask = {
   title: string;
@@ -77,7 +77,7 @@ export type HireOutcome = {
 };
 
 export function overdueTaskCount(hire: OutcomeHire, now: Date = new Date()): number {
-  return hire.tasks.filter((t) => !t.completed && new Date(t.dueDate) < now).length;
+  return hire.tasks.filter((t) => !t.completed && isOverdue(t.dueDate, now)).length;
 }
 
 function checkInScores(c: OutcomeCheckIn): (number | null)[] {

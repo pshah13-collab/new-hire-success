@@ -67,7 +67,7 @@ A full field-level entity relationship diagram is in [ARCHITECTURE.md](ARCHITECT
 
 The plain-language risk summaries are **not machine learning and require no API keys**. They are produced by a built-in, deterministic engine:
 
-1. **Rule-based scoring** — concrete signals from the hire's own records (low manager/teammate/environment scores, overdue tasks, missed check-ins, high-stake role) are weighted into a 0–100 flight-risk score.
+1. **Rule-based scoring** — concrete signals from the hire's own records (low manager/teammate/environment scores, overdue tasks past a 2-day grace window, missed check-ins, high-stake role) are weighted into a 0–100 flight-risk score.
 2. **Keyword sentiment analysis** — check-in comments are scanned against a sentiment/theme lexicon (e.g. absent manager, no feedback, blocked work), including contradictions between a score and its comment.
 3. **Template compilation** — the summary, concerns, positives and recommended actions are assembled from those findings. Every statement traces back to a stored fact.
 
@@ -90,7 +90,7 @@ An optional LLM upgrade exists in the code (`AI_PROVIDER="openai"` or `"anthropi
 1. Open a hire from the **Hires** tab.
 2. Tick each task as it's finished — the progress counter ("3 of 10 done") updates live. Tasks the tool can verify (the 30/60/90 goals conversations) **complete themselves automatically** when the matching check-in is done, marked with an **auto** tag — HR only ever handles what needs a human.
 3. Add anything hire-specific with **+ Add task** (title, optional notes, due date).
-4. Overdue tasks turn red and feed the risk signals on the Overview page — treat them as signals, not just reminders.
+4. Overdue tasks turn red and feed the risk signals on the Overview page — treat them as signals, not just reminders. Nothing counts as overdue until it is **2 days past its due date**, so a brand-new hire never starts out at risk.
 
 ### 3. Run a check-in
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionStatus } from "@prisma/client";
 import Notice from "@/components/Notice";
+import { isOverdue } from "@/lib/risk";
 import { fmtDate, daysUntil } from "@/lib/format";
 
 export type ActionRow = {
@@ -45,7 +46,7 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
   const open = actions.filter((a) => a.status === "OPEN" || a.status === "IN_PROGRESS").length;
   const done = actions.filter((a) => a.status === "DONE").length;
   const overdue = actions.filter(
-    (a) => a.status !== "DONE" && a.status !== "DISMISSED" && a.dueDate && daysUntil(a.dueDate) < 0
+    (a) => a.status !== "DONE" && a.status !== "DISMISSED" && a.dueDate && isOverdue(a.dueDate)
   ).length;
 
   async function setStatus(id: string, status: ActionStatus) {
@@ -191,7 +192,7 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
             a.status !== "DONE" &&
             a.status !== "DISMISSED" &&
             a.dueDate != null &&
-            daysUntil(a.dueDate) < 0;
+            isOverdue(a.dueDate);
           return (
             <li key={a.id} className={`px-5 py-3 ${a.status === "DONE" ? "bg-slate-50/60" : ""}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { assessRisk } from "@/lib/risk";
+import { assessRisk, isOverdue } from "@/lib/risk";
 import { RiskBadge, StatusBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard } from "@/lib/format";
 import HireForm from "@/components/HireForm";
@@ -75,7 +75,7 @@ async function HireDetailContent({
   const daysIn = daysOnBoard(hire.startDate);
   const doneTasks = hire.tasks.filter((t) => t.completed).length;
   const overdueCount = hire.tasks.filter(
-    (t) => !t.completed && new Date(t.dueDate) < new Date()
+    (t) => !t.completed && isOverdue(t.dueDate)
   ).length;
   const doneCheckIns = hire.checkIns.filter((c) => c.completed).length;
   const nextCheckIn = hire.checkIns.find((c) => !c.completed);
