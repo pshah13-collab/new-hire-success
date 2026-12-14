@@ -50,3 +50,4 @@ err.json
 *.tmp
 /inventory-README.md
 tsconfig.tsbuildinfo
+.cache/

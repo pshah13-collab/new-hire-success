@@ -71,7 +71,7 @@ The plain-language risk summaries are **not machine learning and require no API 
 2. **Keyword sentiment analysis** — check-in comments are scanned against a sentiment/theme lexicon (e.g. absent manager, no feedback, blocked work), including contradictions between a score and its comment.
 3. **Template compilation** — the summary, concerns, positives and recommended actions are assembled from those findings. Every statement traces back to a stored fact.
 
-An optional LLM upgrade exists in the code (`AI_PROVIDER="openai"` or `"anthropic"` plus an API key) that rewrites briefings with a language model; if no key is set or the call fails, everything falls back to the built-in engine. Each briefing records its source, and the UI labels it accordingly ("Built-in analysis" vs "LLM").
+An optional LLM upgrade exists in the code (`AI_PROVIDER="openai"` or `"anthropic"` plus an API key) that rewrites briefings with a language model; if no key is set or the call fails, everything falls back to the built-in engine. Setting `AI_PROVIDER="local"` instead upgrades **comment tone** to a small offline DistilBERT model (transformers.js/ONNX — no API key, no Python; the ~60 MB model auto-downloads on first use or ships pre-cached in the Docker image), while themes and contradiction checks stay rule-based. Each analysis records its source, and everything falls back to the keyword engine on any failure. Each briefing records its source, and the UI labels it accordingly ("Built-in analysis" vs "LLM").
 
 ## The five workflows
 
@@ -176,7 +176,7 @@ configuration; Option B needs `DATABASE_URL` at minimum.
 | Variable | Required | What it is for | Safe example value |
 | --- | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma (the app, migrations and seed). Point it at the compose database on `localhost:5434`. | `postgresql://hr:hr@localhost:5434/new_hire_success?schema=public` |
-| `AI_PROVIDER` | No (default `none`) | Which engine writes the briefings: `none` = built-in deterministic analysis, `openai` or `anthropic` = LLM. Missing key or failed call always falls back to built-in. | `none` |
+| `AI_PROVIDER` | No (default `none`) | Which engine powers analysis: `none` = built-in deterministic analysis, `local` = offline DistilBERT tone model for comments (no key needed), `openai` or `anthropic` = LLM. Missing key or failed call always falls back to built-in. | `local` |
 | `OPENAI_API_KEY` | Only if `AI_PROVIDER=openai` | Authenticates briefing generation against the OpenAI API. | `sk-your-key-here` |
 | `ANTHROPIC_API_KEY` | Only if `AI_PROVIDER=anthropic` | Authenticates briefing generation against the Anthropic API. | `sk-ant-your-key-here` |
 | `AI_MODEL` | No | Overrides the default LLM model for the chosen provider. | `gpt-4o-mini` |

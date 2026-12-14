@@ -4,7 +4,9 @@
 
 import type { CommentAnalysis, SentimentLabel, ThemeTag } from "./types";
 import { analyzeCommentHeuristic } from "./sentiment";
-import { llmComplete, parseJsonFromLlm, aiEnabled } from "./provider";
+import { heuristicThemes, noteFor } from "./sentiment";
+import { analyzeCommentLocal } from "./local-sentiment";
+import { llmComplete, parseJsonFromLlm, aiProvider, aiEnabled } from "./provider";
 
 function coerce(raw: unknown, fallback: CommentAnalysis): CommentAnalysis | null {
   if (typeof raw !== "object" || raw === null) return null;
@@ -58,7 +60,8 @@ export function parseStoredAnalysis(raw: unknown): CommentAnalysis | null {
     themes: Array.isArray(r.themes) ? (r.themes as ThemeTag[]) : [],
     contradictory: Boolean(r.contradictory),
     note: typeof r.note === "string" ? r.note : "",
-    source: r.source === "llm" ? "llm" : "heuristic",
+    source:
+      r.source === "llm" ? "llm" : r.source === "local-model" ? "local-model" : "heuristic",
   };
 }
 
@@ -70,6 +73,26 @@ export async function analyzeComment(
   if (!trimmed) return null;
 
   const fallback = analyzeCommentHeuristic(trimmed, scoreAvg);
+
+  // Local offline model: tone from a quantized DistilBERT, themes and
+  // contradiction checks still keyword-based (auditable). Falls back to
+  // the keyword heuristic whenever the model can't load.
+  if (aiProvider() === "local") {
+    const local = await analyzeCommentLocal(trimmed);
+    if (!local) return fallback;
+    const themes = heuristicThemes(trimmed);
+    const contradictory =
+      scoreAvg != null && scoreAvg >= 3.5 && local.sentiment <= -0.15;
+    return {
+      sentiment: Math.round(local.sentiment * 100) / 100,
+      label: local.label,
+      themes,
+      contradictory,
+      note: noteFor(local.label, themes, contradictory, scoreAvg),
+      source: "local-model",
+    };
+  }
+
   if (!aiEnabled()) return fallback;
 
   const system = [

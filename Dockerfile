@@ -22,6 +22,9 @@ ENV DATABASE_URL="postgresql://build:build@localhost:5432/build?schema=public"
 RUN npx prisma generate
 # Builds the Next.js app (.next).
 RUN npm run build
+# Pre-download the local sentiment model (AI_PROVIDER=local) so the
+# runtime never needs to fetch it.
+RUN node scripts/preload-local-model.mjs
 
 # ---- Stage 3: runtime ------------------------------------------------------
 FROM node:22-slim AS runner
@@ -41,6 +44,8 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
+# Cached local sentiment model (preloaded in the builder stage).
+COPY --from=builder /app/.cache ./.cache
 COPY docker-entrypoint.sh .
 RUN chmod +x docker-entrypoint.sh
 EXPOSE 3000

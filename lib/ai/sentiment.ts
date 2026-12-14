@@ -187,11 +187,42 @@ function detectThemes(lower: string): ThemeTag[] {
   return themes.length > 0 ? themes : ["other"];
 }
 
-function labelFor(sentiment: number): SentimentLabel {
+// Keyword-based theme tagging, exposed for the local-model path (the
+// transformer only scores tone; themes stay rule-based and auditable).
+export function heuristicThemes(comment: string): ThemeTag[] {
+  return detectThemes(` ${comment.toLowerCase()} `);
+}
+
+export function labelFor(sentiment: number): SentimentLabel {
   if (sentiment <= -0.25) return "negative";
   if (sentiment <= -0.08) return "warning";
   if (sentiment < 0.15) return "neutral";
   return "positive";
+}
+
+// The human-facing sentence shown under a comment. Shared by the keyword
+// path and the local-model path so both read the same way.
+export function noteFor(
+  label: SentimentLabel,
+  themes: ThemeTag[],
+  contradictory: boolean,
+  scoreAvg: number | null
+): string {
+  const themeText = themes.filter((t) => t !== "other").join(", ");
+  let note: string;
+  if (label === "negative") {
+    note = `Negative tone${themeText ? ` — themes: ${themeText}` : ""}.`;
+  } else if (label === "warning") {
+    note = `Mildly negative language${themeText ? ` about ${themeText}` : ""}.`;
+  } else if (label === "positive") {
+    note = `Positive tone${themeText ? ` — ${themeText}` : ""}.`;
+  } else {
+    note = "Neutral tone, no strong signals.";
+  }
+  if (contradictory) {
+    note += ` Words read worse than the ${scoreAvg?.toFixed(1)}/5 scores — worth a follow-up.`;
+  }
+  return note;
 }
 
 export function analyzeCommentHeuristic(
@@ -215,27 +246,12 @@ export function analyzeCommentHeuristic(
   const contradictory =
     scoreAvg != null && scoreAvg >= 3.5 && sentiment <= -0.15;
 
-  const themeText = themes.filter((t) => t !== "other").join(", ");
-  let note: string;
-  if (label === "negative") {
-    note = `Negative tone${themeText ? ` — themes: ${themeText}` : ""}.`;
-  } else if (label === "warning") {
-    note = `Mildly negative language${themeText ? ` about ${themeText}` : ""}.`;
-  } else if (label === "positive") {
-    note = `Positive tone${themeText ? ` — ${themeText}` : ""}.`;
-  } else {
-    note = "Neutral tone, no strong signals.";
-  }
-  if (contradictory) {
-    note += ` Words read worse than the ${scoreAvg?.toFixed(1)}/5 scores — worth a follow-up.`;
-  }
-
   return {
     sentiment: Math.round(sentiment * 100) / 100,
     label,
     themes,
     contradictory,
-    note,
+    note: noteFor(label, themes, contradictory, scoreAvg),
     source: "heuristic",
   };
 }

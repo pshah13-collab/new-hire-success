@@ -27,7 +27,7 @@ services:
       - "3003:3000"
     environment:
       DATABASE_URL: postgresql://hr:hr@db:5432/new_hire_success?schema=public
-      AI_PROVIDER: none
+      AI_PROVIDER: local
       NEXT_TELEMETRY_DISABLED: "1"
     depends_on:
       db:

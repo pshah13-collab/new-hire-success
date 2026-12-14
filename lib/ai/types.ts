@@ -20,7 +20,7 @@ export type CommentAnalysis = {
   themes: ThemeTag[];
   contradictory: boolean; // words are worse than the numeric scores
   note: string; // one-line human explanation
-  source: "heuristic" | "llm";
+  source: "heuristic" | "llm" | "local-model";
 };
 
 export type RecommendedAction = {

@@ -1,5 +1,6 @@
 // Provider-agnostic LLM client. Configure via environment variables:
 //   AI_PROVIDER=none           (default — everything runs on heuristics)
+//   AI_PROVIDER=local          (offline DistilBERT tone model, no key)
 //   AI_PROVIDER=openai         + OPENAI_API_KEY
 //   AI_PROVIDER=anthropic      + ANTHROPIC_API_KEY
 //   AI_MODEL=...               (optional override)
@@ -8,13 +9,14 @@
 // the built-in heuristic version", so a missing key, a network error or a
 // timeout never breaks the product.
 
-export type AiProvider = "openai" | "anthropic" | "none";
+export type AiProvider = "openai" | "anthropic" | "local" | "none";
 
 export function aiProvider(): AiProvider {
   const configured = (process.env.AI_PROVIDER ?? "none").toLowerCase();
   if (configured === "openai" && process.env.OPENAI_API_KEY) return "openai";
   if (configured === "anthropic" && process.env.ANTHROPIC_API_KEY)
     return "anthropic";
+  if (configured === "local") return "local";
   return "none";
 }
 
@@ -24,7 +26,7 @@ export function aiEnabled(): boolean {
 
 export function aiSourceLabel(): string {
   const p = aiProvider();
-  if (p === "none") return "Built-in analysis";
+  if (p === "none" || p === "local") return "Built-in analysis";
   const model = process.env.AI_MODEL;
   return model ? `LLM (${model})` : `LLM (${p})`;
 }
@@ -36,7 +38,9 @@ export async function llmComplete(
   user: string
 ): Promise<string | null> {
   const provider = aiProvider();
-  if (provider === "none") return null;
+  // "local" uses its own model path for comment tone; briefings stay
+  // rule-based, so remote LLM calls are skipped entirely.
+  if (provider === "none" || provider === "local") return null;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
