@@ -1,4 +1,4 @@
-# Architecture — New Hire Analysis
+# Architecture — New Hire Success
 
 This document describes the **implemented** system: the problem it solves, who uses it, the primary workflows, what each component is responsible for, how the database models relate, and how information moves from the interface to PostgreSQL and back. Everything here reflects the source code in this repository.
 
@@ -8,7 +8,7 @@ This document describes the **implemented** system: the problem it solves, who u
 
 Most companies only find out a new hire is struggling at the exit interview. In the first 90 days — the window where most early turnover happens — the signals that predict a resignation are scattered across check-in notes, incomplete onboarding checklists and private impressions, and nobody aggregates them.
 
-New Hire Analysis turns the first 90 days into a measurable process:
+New Hire Success turns the first 90 days into a measurable process:
 
 - **Detect early** — every completed 30/60/90-day check-in produces a flight-risk score and a written briefing; the dashboard ranks every active hire by risk.
 - **Explain why** — the briefing lists the concrete signals behind the score (low manager score, overdue tasks, missed check-ins, worrying comments, contradictions between scores and comments).
@@ -48,7 +48,7 @@ One login-less deployment; the personas differ by which pages they use, not by a
 | **Domain logic** (`lib/risk.ts`, `lib/playbook.ts`, `lib/automation.ts`, `lib/outcome.ts`, `lib/onboarding.ts`) | Pure functions: risk scoring, signal→play matching, task auto-completion on check-in, outcome assessment, default checklist templates |
 | **AI layer** (`lib/ai/*`) | Comment sentiment/theme analysis, briefing generation (`AI_PROVIDER="none"` = deterministic heuristics, `"openai"` = LLM), cross-hire pattern detection including quiet departures |
 | **PostgreSQL 16** | Persistence. Runs in its own container; only Prisma connects to it |
-| **Docker Compose** | Runs the two containers: `new-hire-analysis-app` (:3003) and `new-hire-analysis-db` (:5434); the entrypoint applies migrations (`prisma migrate deploy`) and seeds an empty database |
+| **Docker Compose** | Runs the two containers: `new-hire-success-app` (:3003) and `new-hire-success-db` (:5434); the entrypoint applies migrations (`prisma migrate deploy`) and seeds an empty database |
 
 ## 5. Database models and their relationships
 
@@ -146,7 +146,7 @@ flowchart LR
         UI["Client components<br/>HireForm · TaskList · CheckInList<br/>AiBriefingCard · PlaybookCard · ActionPlanCard"]
     end
 
-    subgraph APP["Next.js app container (new-hire-analysis-app, :3003)"]
+    subgraph APP["Next.js app container (new-hire-success-app, :3003)"]
         API["API routes (app/api)"]
 
         subgraph VAL["per request"]
@@ -165,7 +165,7 @@ flowchart LR
         DB["lib/db.ts<br/>PrismaClient (single instance)"]
     end
 
-    PG[("PostgreSQL 16<br/>new-hire-analysis-db, :5434<br/>new_hires · tasks · check_ins<br/>hire_briefings · action_items")]
+    PG[("PostgreSQL 16<br/>new-hire-success-db, :5434<br/>new_hires · tasks · check_ins<br/>hire_briefings · action_items")]
 
     UI -- "HTTP fetch()<br/>POST /api/hires · PATCH /api/tasks/[id]<br/>PATCH /api/checkins/[id] · POST .../actions<br/>POST .../briefing · DELETE ..." --> API
     API --> V --> DB

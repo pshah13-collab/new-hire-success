@@ -1,32 +1,32 @@
-name: new-hire-analysis
+name: new-hire-success
 
 services:
   db:
     image: postgres:16-alpine
-    container_name: new-hire-analysis-db
+    container_name: new-hire-success-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: hr
       POSTGRES_PASSWORD: hr
-      POSTGRES_DB: new_hire_analysis
+      POSTGRES_DB: new_hire_success
     ports:
       - "5434:5432"
     volumes:
-      - new-hire-analysis_pgdata:/var/lib/postgresql/data
+      - new-hire-success_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hr -d new_hire_analysis"]
+      test: ["CMD-SHELL", "pg_isready -U hr -d new_hire_success"]
       interval: 5s
       timeout: 3s
       retries: 10
 
   app:
     build: .
-    container_name: new-hire-analysis-app
+    container_name: new-hire-success-app
     restart: unless-stopped
     ports:
       - "3003:3000"
     environment:
-      DATABASE_URL: postgresql://hr:hr@db:5432/new_hire_analysis?schema=public
+      DATABASE_URL: postgresql://hr:hr@db:5432/new_hire_success?schema=public
       AI_PROVIDER: none
       NEXT_TELEMETRY_DISABLED: "1"
     depends_on:
@@ -34,4 +34,4 @@ services:
         condition: service_healthy
 
 volumes:
-  new-hire-analysis_pgdata:
+  new-hire-success_pgdata:

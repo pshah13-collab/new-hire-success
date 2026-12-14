@@ -1,4 +1,4 @@
-# New Hire Analysis
+# New Hire Success
 
 An internal HR tool that makes the first 90 days of every new hire visible, actionable and measurable.
 
@@ -8,7 +8,7 @@ An internal HR tool that makes the first 90 days of every new hire visible, acti
 
 New employees often leave within their first months and nobody can say why. Even where trackers and checklists exist for every hire, there is no bigger picture: feedback gets collected, but nothing connects the signals, nothing prompts HR to look, and nothing measures whether the follow-up actually helped. The analysis happens — the action doesn't.
 
-New Hire Analysis closes that loop. It is built to be opened **every day**: HR sees at a glance who is at risk and why, records what they do about it, and leadership can see whether the follow-ups are working. The reading is done for you — check-in comments and scores are analyzed automatically and turned into plain-language risk summaries — so HR spends the day acting, not analyzing. The interface is deliberately simple: three pages, no training needed.
+New Hire Success closes that loop. It is built to be opened **every day**: HR sees at a glance who is at risk and why, records what they do about it, and leadership can see whether the follow-ups are working. The reading is done for you — check-in comments and scores are analyzed automatically and turned into plain-language risk summaries — so HR spends the day acting, not analyzing. The interface is deliberately simple: three pages, no training needed.
 
 ## Who it's for
 
@@ -175,7 +175,7 @@ configuration; Option B needs `DATABASE_URL` at minimum.
 
 | Variable | Required | What it is for | Safe example value |
 | --- | --- | --- | --- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma (the app, migrations and seed). Point it at the compose database on `localhost:5434`. | `postgresql://hr:hr@localhost:5434/new_hire_analysis?schema=public` |
+| `DATABASE_URL` | Yes | PostgreSQL connection string used by Prisma (the app, migrations and seed). Point it at the compose database on `localhost:5434`. | `postgresql://hr:hr@localhost:5434/new_hire_success?schema=public` |
 | `AI_PROVIDER` | No (default `none`) | Which engine writes the briefings: `none` = built-in deterministic analysis, `openai` or `anthropic` = LLM. Missing key or failed call always falls back to built-in. | `none` |
 | `OPENAI_API_KEY` | Only if `AI_PROVIDER=openai` | Authenticates briefing generation against the OpenAI API. | `sk-your-key-here` |
 | `ANTHROPIC_API_KEY` | Only if `AI_PROVIDER=anthropic` | Authenticates briefing generation against the Anthropic API. | `sk-ant-your-key-here` |
