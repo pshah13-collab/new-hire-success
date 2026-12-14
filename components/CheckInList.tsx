@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ScorePill } from "@/components/Badges";
+import Notice from "@/components/Notice";
 import { CHECKIN_QUESTIONS } from "@/lib/onboarding";
 import { fmtDate, fmtShortDate, daysUntil } from "@/lib/format";
 import type { CommentAnalysis } from "@/lib/ai/types";
@@ -61,7 +62,13 @@ function SentimentLine({ analysis }: { analysis: CommentAnalysis }) {
   );
 }
 
-function CheckInEditor({ item }: { item: CheckInItem }) {
+function CheckInEditor({
+  item,
+  onSaved,
+}: {
+  item: CheckInItem;
+  onSaved?: (completed: boolean) => void;
+}) {
   const router = useRouter();
   const [scores, setScores] = useState<Record<string, number | null>>({
     managerScore: item.managerScore,
@@ -84,6 +91,7 @@ function CheckInEditor({ item }: { item: CheckInItem }) {
     setSaving(false);
     if (res.ok) {
       setOpen(false);
+      onSaved?.(completed);
       router.refresh();
     } else {
       const payload = await res.json().catch(() => null);
@@ -170,6 +178,15 @@ function CheckInEditor({ item }: { item: CheckInItem }) {
 
 export default function CheckInList({ checkIns }: { checkIns: CheckInItem[] }) {
   const done = checkIns.filter((c) => c.completed).length;
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  function handleSaved(completed: boolean) {
+    setNotice(
+      completed
+        ? { kind: "success", text: "Check-in saved — matching milestone tasks were updated automatically." }
+        : { kind: "success", text: "Check-in saved as draft." }
+    );
+  }
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -179,6 +196,13 @@ export default function CheckInList({ checkIns }: { checkIns: CheckInItem[] }) {
           {done} of {checkIns.length} completed
         </p>
       </header>
+      {notice && (
+        <div className="border-b border-slate-100 px-5 py-3">
+          <Notice kind={notice.kind} onDone={() => setNotice(null)}>
+            {notice.text}
+          </Notice>
+        </div>
+      )}
       <ul className="divide-y divide-slate-100">
         {checkIns.map((ci) => {
           const days = daysUntil(ci.scheduledDate);
@@ -223,11 +247,11 @@ export default function CheckInList({ checkIns }: { checkIns: CheckInItem[] }) {
                   )}
                   {ci.aiAnalysis && <SentimentLine analysis={ci.aiAnalysis} />}
                   <div className="mt-3">
-                    <CheckInEditor item={ci} />
+                    <CheckInEditor item={ci} onSaved={handleSaved} />
                   </div>
                 </div>
               ) : (
-                <CheckInEditor item={ci} />
+                <CheckInEditor item={ci} onSaved={handleSaved} />
               )}
             </li>
           );

@@ -17,7 +17,7 @@ export default function DeleteHireButton({ hireId, hireName }: { hireId: string;
     setDeleting(true);
     const res = await fetch(`/api/hires/${hireId}`, { method: "DELETE" });
     if (res.ok) {
-      router.push("/hires");
+      router.push("/hires?removed=1");
       router.refresh();
     } else {
       setDeleting(false);

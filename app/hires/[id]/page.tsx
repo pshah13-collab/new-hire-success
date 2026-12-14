@@ -19,25 +19,31 @@ import { quietDepartures } from "@/lib/ai/patterns";
 import { checkInAverage } from "@/lib/risk";
 import { leftReasonLabel } from "@/lib/labels";
 import type { RecommendedAction } from "@/lib/ai/types";
+import Notice from "@/components/Notice";
 
 export default function HireDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ added?: string }>;
 }) {
   return (
     <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-slate-200" />}>
-      <HireDetailContent params={params} />
+      <HireDetailContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
 async function HireDetailContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ added?: string }>;
 }) {
   const { id } = await params;
+  const { added } = await searchParams;
   const hire = await db.newHire.findUnique({
     where: { id },
     include: {
@@ -126,6 +132,12 @@ async function HireDetailContent({
 
   return (
     <div className="space-y-6">
+      {added && (
+        <Notice kind="success">
+          Hire added — the onboarding checklist (9 tasks) and the 30/60/90-day
+          check-ins were created automatically.
+        </Notice>
+      )}
       <Link href="/hires" className="inline-block text-sm text-slate-500 hover:text-slate-700">
         ← All new hires
       </Link>

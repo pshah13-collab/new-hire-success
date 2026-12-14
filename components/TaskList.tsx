@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DuePill } from "@/components/Badges";
+import Notice from "@/components/Notice";
 import { fmtDate, daysUntil } from "@/lib/format";
 
 export type TaskItem = {
@@ -25,27 +26,37 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const done = tasks.filter((t) => t.completed).length;
 
   async function toggleTask(task: TaskItem) {
     setBusy(true);
-    await fetch(`/api/tasks/${task.id}`, {
+    const res = await fetch(`/api/tasks/${task.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ completed: !task.completed }),
     });
     setBusy(false);
-    router.refresh();
+    if (res.ok) {
+      router.refresh();
+    } else {
+      setNotice({ kind: "error", text: "Could not update the task. Please try again." });
+    }
   }
 
   async function removeTask(task: TaskItem) {
     if (!window.confirm(`Remove task "${task.title}"?`)) return;
     setBusy(true);
-    await fetch(`/api/tasks/${task.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/tasks/${task.id}`, { method: "DELETE" });
     setBusy(false);
-    router.refresh();
+    if (res.ok) {
+      setNotice({ kind: "success", text: `Task "${task.title}" removed.` });
+      router.refresh();
+    } else {
+      setNotice({ kind: "error", text: "Could not remove the task. Please try again." });
+    }
   }
 
   async function addTask(e: React.FormEvent) {
@@ -67,6 +78,7 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
       setDescription("");
       setDueDate("");
       setShowAdd(false);
+      setNotice({ kind: "success", text: "Task added to the onboarding checklist." });
       router.refresh();
     } else {
       const payload = await res.json().catch(() => null);
@@ -90,6 +102,14 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
           {showAdd ? "Close" : "+ Add task"}
         </button>
       </header>
+
+      {notice && (
+        <div className="border-b border-slate-100 px-5 py-3">
+          <Notice kind={notice.kind} onDone={() => setNotice(null)}>
+            {notice.text}
+          </Notice>
+        </div>
+      )}
 
       {showAdd && (
         <form onSubmit={addTask} className="grid gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">

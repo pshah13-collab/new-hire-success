@@ -6,10 +6,15 @@ import { RiskBadge, StatusBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard } from "@/lib/format";
 import { HireStatus } from "@prisma/client";
 import AddHireToggle from "@/components/AddHireToggle";
+import Notice from "@/components/Notice";
 import { leftReasonLabel } from "@/lib/labels";
 import { fmtShortDate } from "@/lib/format";
 
-export default function HiresPage() {
+export default function HiresPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ removed?: string }>;
+}) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -18,10 +23,27 @@ export default function HiresPage() {
         </div>
         <AddHireToggle />
       </div>
+      <Suspense fallback={null}>
+        <RemovedNotice searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<div className="h-72 animate-pulse rounded-xl bg-slate-200" />}>
         <HiresTable />
       </Suspense>
     </div>
+  );
+}
+
+async function RemovedNotice({
+  searchParams,
+}: {
+  searchParams: Promise<{ removed?: string }>;
+}) {
+  const { removed } = await searchParams;
+  if (!removed) return null;
+  return (
+    <Notice kind="success">
+      Hire removed, along with their tasks, check-ins and action plan.
+    </Notice>
   );
 }
 

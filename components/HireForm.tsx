@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { HireStatus } from "@prisma/client";
 import { toDateInputValue } from "@/lib/format";
 import { LEFT_REASONS } from "@/lib/labels";
+import Notice from "@/components/Notice";
 
 type ExistingHire = {
   id: string;
@@ -65,6 +66,7 @@ export default function HireForm({
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -88,10 +90,14 @@ export default function HireForm({
     if (res.ok) {
       if (mode === "create") {
         const created = await res.json();
-        router.push(`/hires/${created.id}`);
+        router.push(`/hires/${created.id}?added=1`);
       } else {
+        setSaved(true);
         router.refresh();
-        onDone?.();
+        setTimeout(() => {
+          setSaved(false);
+          onDone?.();
+        }, 1100);
       }
       return;
     }
@@ -108,6 +114,11 @@ export default function HireForm({
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+      {saved && (
+        <div className="sm:col-span-2">
+          <Notice kind="success">Changes saved.</Notice>
+        </div>
+      )}
       {generalError && (
         <div className="sm:col-span-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
           {generalError}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionStatus } from "@prisma/client";
+import Notice from "@/components/Notice";
 import { fmtDate, daysUntil } from "@/lib/format";
 
 export type ActionRow = {
@@ -39,6 +40,7 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
   const [owner, setOwner] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
   const open = actions.filter((a) => a.status === "OPEN" || a.status === "IN_PROGRESS").length;
   const done = actions.filter((a) => a.status === "DONE").length;
@@ -48,21 +50,30 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
 
   async function setStatus(id: string, status: ActionStatus) {
     setBusy(true);
-    await fetch(`/api/actions/${id}`, {
+    const res = await fetch(`/api/actions/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
     setBusy(false);
-    router.refresh();
+    if (res.ok) {
+      router.refresh();
+    } else {
+      setNotice({ kind: "error", text: "Could not update the action. Please try again." });
+    }
   }
 
   async function remove(id: string) {
     if (!window.confirm("Remove this action from the plan?")) return;
     setBusy(true);
-    await fetch(`/api/actions/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/actions/${id}`, { method: "DELETE" });
     setBusy(false);
-    router.refresh();
+    if (res.ok) {
+      setNotice({ kind: "success", text: "Action removed from the plan." });
+      router.refresh();
+    } else {
+      setNotice({ kind: "error", text: "Could not remove the action. Please try again." });
+    }
   }
 
   async function addAction(e: React.FormEvent) {
@@ -90,6 +101,7 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
       setOwner("");
       setDueDate("");
       setShowAdd(false);
+      setNotice({ kind: "success", text: "Action added to the plan." });
       router.refresh();
     } else {
       setError("Could not add the action.");
@@ -114,6 +126,14 @@ export default function ActionPlanCard({ hireId, actions }: { hireId: string; ac
           {showAdd ? "Close" : "+ Add action"}
         </button>
       </header>
+
+      {notice && (
+        <div className="border-b border-slate-100 px-5 py-3">
+          <Notice kind={notice.kind} onDone={() => setNotice(null)}>
+            {notice.text}
+          </Notice>
+        </div>
+      )}
 
       {showAdd && (
         <form onSubmit={addAction} className="grid gap-3 border-b border-slate-100 bg-slate-50 px-5 py-4">
