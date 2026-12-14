@@ -42,6 +42,11 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
     setBusy(false);
     if (res.ok) {
       router.refresh();
+    } else if (res.status === 404) {
+      setNotice({
+        kind: "error",
+        text: "This task no longer exists — the page is out of date. Refresh the page to see current tasks.",
+      });
     } else {
       setNotice({ kind: "error", text: "Could not update the task. Please try again." });
     }
@@ -52,7 +57,12 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
     setBusy(true);
     const res = await fetch(`/api/tasks/${task.id}`, { method: "DELETE" });
     setBusy(false);
-    if (res.ok) {
+    if (res.status === 404) {
+      setNotice({
+        kind: "error",
+        text: "This task no longer exists — the page is out of date. Refresh the page to see current tasks.",
+      });
+    } else if (res.ok) {
       setNotice({ kind: "success", text: `Task "${task.title}" removed.` });
       router.refresh();
     } else {
