@@ -46,7 +46,7 @@ One login-less deployment; the personas differ by which pages they use, not by a
 | **API routes** (`app/api/**/route.ts`) | The only write path. Validate every input (required fields, email format, score range 1–5, enum values), call Prisma, and return structured responses: `200/201` with the record, `400` with per-field errors, `404` for unknown ids |
 | **Prisma ORM** (`prisma/schema.prisma`, `lib/db.ts`) | Single typed client shared by API routes and server components; owns the migration history (`prisma/migrations/`) and the PostgreSQL connection |
 | **Domain logic** (`lib/risk.ts`, `lib/playbook.ts`, `lib/automation.ts`, `lib/outcome.ts`, `lib/onboarding.ts`) | Pure functions: risk scoring, signal→play matching, task auto-completion on check-in, outcome assessment, default checklist templates |
-| **AI layer** (`lib/ai/*`) | Comment sentiment/theme analysis, briefing generation (`AI_PROVIDER="none"` = deterministic heuristics, `"openai"` = LLM), cross-hire pattern detection including quiet departures |
+| **AI layer** (`lib/ai/*`) | Comment sentiment/theme analysis (keyword heuristic, optional offline DistilBERT via `AI_PROVIDER="local"`, or LLM), briefing generation (`AI_PROVIDER="none"` = deterministic heuristics, `"openai"` = LLM), cross-hire pattern detection including quiet departures. Pattern cards on the Overview turn into bulk follow-up actions on affected hires (`CreateFollowUpsButton`, deduped against open actions) |
 | **PostgreSQL 16** | Persistence. Runs in its own container; only Prisma connects to it |
 | **Docker Compose** | Runs the two containers: `new-hire-success-app` (:3003) and `new-hire-success-db` (:5434); the entrypoint applies migrations (`prisma migrate deploy`) and seeds an empty database |
 

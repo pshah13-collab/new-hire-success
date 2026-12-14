@@ -19,7 +19,7 @@ New Hire Success closes that loop. It is built to be opened **every day**: HR se
 
 | Page | What it is |
 | --- | --- |
-| **Overview** | The daily scan: hires that need attention today, check-ins due now, the at-risk list and patterns across the team. Check it every morning. |
+| **Overview** | The daily scan: hires that need attention today, check-ins due now, the at-risk list and patterns across the team. Manager and department patterns are actionable — one click creates the matching follow-up (manager coaching, skip-levels, workload triage) on every affected hire, feeding the same act-and-verify loop as per-hire flags. Check it every morning. |
 | **Hires** | The roster: add hires, and manage each one's tasks, check-ins, risk summary and action plan. |
 | **Impact** | The leadership view: is the follow-up process actually working? |
 
