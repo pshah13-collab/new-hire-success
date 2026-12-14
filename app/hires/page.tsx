@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import AddHireToggle from "@/components/AddHireToggle";

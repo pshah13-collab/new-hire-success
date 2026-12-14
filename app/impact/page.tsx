@@ -1,18 +1,15 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import {
   assessOutcome,
   checkInAvg,
   outcomeSortRank,
-  OUTCOME_LABELS,
-  type OutcomeStatus,
 } from "@/lib/outcome";
-import { leftReasonLabel, LEFT_REASONS } from "@/lib/labels";
-import { PriorityBadge } from "@/components/Badges";
+import { LEFT_REASONS } from "@/lib/labels";
 import { quietDepartures } from "@/lib/ai/patterns";
-import { fmtDate, fmtShortDate, daysOnBoard } from "@/lib/format";
+import { daysOnBoard } from "@/lib/format";
 import { HireStatus } from "@prisma/client";
+import FlaggedBrowser from "@/components/FlaggedBrowser";
 
 export default function ImpactPage() {
   return (
@@ -29,16 +26,6 @@ const verdictStyles: Record<Verdict, { box: string; title: string }> = {
   negative: { box: "border-red-200 bg-red-50", title: "text-red-800" },
   neutral: { box: "border-slate-200 bg-slate-50", title: "text-slate-800" },
   insufficient: { box: "border-amber-200 bg-amber-50", title: "text-amber-800" },
-};
-
-const outcomeBadgeStyles: Record<OutcomeStatus, string> = {
-  healthy: "bg-slate-100 text-slate-500",
-  recovered: "bg-emerald-100 text-emerald-700",
-  "self-recovered": "bg-emerald-50 text-emerald-600 border border-emerald-200",
-  "not-improved": "bg-red-100 text-red-700",
-  pending: "bg-sky-100 text-sky-700",
-  unsupported: "bg-amber-100 text-amber-700",
-  left: "bg-slate-200 text-slate-700",
 };
 
 function pct(part: number, whole: number): string {
@@ -303,75 +290,34 @@ async function ImpactContent() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <header className="border-b border-slate-100 px-5 py-4">
-          <h2 className="font-semibold">Flagged hires, one by one</h2>
-        </header>
-        <ul className="divide-y divide-slate-100">
-          {flagged.length === 0 && (
-            <li className="px-5 py-6 text-sm text-slate-500">No flagged hires yet.</li>
-          )}
-          {flagged.map(({ hire, o }) => (
-            <li key={hire.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link href={`/hires/${hire.id}`} className="text-sm font-medium text-sky-700 hover:underline">
-                    {hire.name}
-                  </Link>
-                  <PriorityBadge highStake={hire.highStake} />
-                  <span className="text-xs text-slate-500">
-                    {hire.role} · day {daysOnBoard(hire.startDate)}
-                    {hire.status === HireStatus.LEFT && hire.leftDate
-                      ? ` · left ${fmtDate(hire.leftDate)} (${leftReasonLabel(hire.leftReason)})`
-                      : ""}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-slate-400">
-                  Warning sign:{" "}
-                  {o.flagDay != null ? `day ${o.flagDay} check-in scores` : "2+ overdue tasks"}
-                  {o.flagDay != null && o.flaggedByTasks ? " + 2+ overdue tasks" : ""}
-                </p>
-                {hire.status === HireStatus.LEFT && (
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {hire.actions.length > 0
-                      ? `${hire.actions.length} follow-up${hire.actions.length === 1 ? "" : "s"} attempted before they left`
-                      : "No follow-ups attempted before they left"}
-                  </p>
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {hire.checkIns
-                  .filter((c) => c.completed)
-                  .map((c) => {
-                    const avg = checkInAvg(c);
-                    const color =
-                      avg == null
-                        ? "bg-slate-100 text-slate-400"
-                        : avg <= 2
-                          ? "bg-red-100 text-red-700"
-                          : avg <= 3
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-emerald-100 text-emerald-700";
-                    return (
-                      <span key={c.id} className={`rounded-md px-2 py-0.5 text-xs font-semibold ${color}`}>
-                        D{c.dayNumber}: {avg?.toFixed(1)}
-                      </span>
-                    );
-                  })}
-                {(() => {
-                  const next = hire.checkIns.find((c) => !c.completed);
-                  return next ? (
-                    <span className="rounded-md bg-slate-50 px-2 py-0.5 text-xs text-slate-400">
-                      D{next.dayNumber} {fmtShortDate(next.scheduledDate)}
-                    </span>
-                  ) : null;
-                })()}
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${outcomeBadgeStyles[o.outcome]}`}>
-                  {OUTCOME_LABELS[o.outcome]}
-                </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <FlaggedBrowser
+          rows={flagged.map(({ hire, o }) => ({
+            id: hire.id,
+            name: hire.name,
+            role: hire.role,
+            department: hire.department,
+            managerName: hire.managerName,
+            startDate: hire.startDate,
+            status: hire.status,
+            highStake: hire.highStake,
+            leftDate: hire.leftDate,
+            leftReason: hire.leftReason,
+            flagDay: o.flagDay,
+            flaggedByTasks: o.flaggedByTasks,
+            outcome: o.outcome,
+            followUp: o.followUp,
+            actionsCount: hire.actions.length,
+            doneCheckIns: hire.checkIns
+              .filter((c) => c.completed)
+              .map((c) => ({ id: c.id, dayNumber: c.dayNumber, avg: checkInAvg(c) })),
+            nextCheckIn: (() => {
+              const next = hire.checkIns.find((c) => !c.completed);
+              return next
+                ? { dayNumber: next.dayNumber, scheduledDate: next.scheduledDate }
+                : null;
+            })(),
+          }))}
+        />
       </section>
     </div>
   );
