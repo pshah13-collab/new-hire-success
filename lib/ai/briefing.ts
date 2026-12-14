@@ -9,7 +9,7 @@
 // version is used unchanged.
 
 import { daysOnBoard, daysUntil } from "@/lib/format";
-import { isOverdue } from "@/lib/risk";
+import { isOverdue, riskOverdueTasks } from "@/lib/risk";
 import { aiEnabled, llmComplete, parseJsonFromLlm } from "./provider";
 import { analyzeComment } from "./analysis";
 import type { CommentAnalysis, HireBriefingData, RecommendedAction } from "./types";
@@ -63,9 +63,7 @@ export function latestCompletedCheckIn(
 }
 
 export function overdueTaskTitles(hire: BriefingHire, now = new Date()): string[] {
-  return hire.tasks
-    .filter((t) => !t.completed && isOverdue(t.dueDate, now))
-    .map((t) => t.title);
+  return riskOverdueTasks(hire, now).map((t) => t.title);
 }
 
 function checkInScoresSentence(c: BriefingCheckIn): string {

@@ -3,6 +3,7 @@
 import "dotenv/config";
 import { PrismaClient, HireStatus, LeftReason, ActionStatus, ActionSource } from "@prisma/client";
 import { DEFAULT_TASKS, addDays, checkInDates } from "../lib/onboarding";
+import { HIGH_STAKE_ROLE_PATTERN } from "../lib/risk";
 import { analyzeCommentHeuristic } from "../lib/ai/sentiment";
 import { parseStoredAnalysis } from "../lib/ai/analysis";
 import { generateHireBriefing } from "../lib/ai/briefing";
@@ -445,6 +446,7 @@ async function main() {
         dueDate: forcedOverdue ? addDays(now, -i - 1) : dueDate,
         completed,
         completedAt: completed ? addDays(dueDate, -1) : null,
+        critical: t.critical,
       };
     });
 
@@ -499,7 +501,7 @@ async function main() {
         startDate,
         status: seed.status ?? HireStatus.ACTIVE,
         // Leads / managers / scarce-skill titles get priority retention.
-        highStake: /lead|manager|head|director|principal|architect/i.test(seed.role),
+        highStake: HIGH_STAKE_ROLE_PATTERN.test(seed.role),
         leftDate: seed.leftDaysAgo != null ? addDays(now, -seed.leftDaysAgo) : null,
         leftReason: seed.leftDaysAgo != null ? seed.leftReason ?? null : null,
         tasks: { create: tasks },

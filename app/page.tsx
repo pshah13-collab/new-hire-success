@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { assessRisk, checkInAverage, overdueTasks, isOverdue } from "@/lib/risk";
+import { assessRisk, checkInAverage, riskOverdueTasks, isOverdue } from "@/lib/risk";
 import { managerPatterns, departmentPatterns, quietDepartures, quietDepartureManagerPatterns } from "@/lib/ai/patterns";
 import { RiskBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard, fmtShortDate } from "@/lib/format";
@@ -217,7 +217,7 @@ async function DashboardContent() {
             <li className="px-5 py-6 text-sm text-slate-500">No active hires are at risk right now.</li>
           )}
           {atRisk.map(({ hire, risk }) => {
-            const overdue = overdueTasks(hire).length;
+            const overdue = riskOverdueTasks(hire).length;
             const openForHire = hire.actions.filter(
               (a) => a.status === "OPEN" || a.status === "IN_PROGRESS"
             ).length;

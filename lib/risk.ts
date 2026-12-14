@@ -23,12 +23,20 @@ export const OVERDUE_GRACE_DAYS = 2;
 // overdue task is enough to flag.
 export const HIGH_STAKE_SCORE_THRESHOLD = 3;
 export const HIGH_STAKE_OVERDUE_THRESHOLD = 1;
+// Roles treated as high-stake by default (leads, managers, heads,
+// directors, principals, architects). The hire form sets the flag
+// explicitly; the API and seed fall back to this pattern.
+export const HIGH_STAKE_ROLE_PATTERN =
+  /lead|manager|head|director|principal|architect/i;
 
 // Minimal shape so the logic works on Prisma results and JSON alike.
 export type RiskTask = {
   completed: boolean;
   dueDate: Date | string;
   title: string;
+  // role-critical tasks (lib/onboarding) — for high-stake hires, only
+  // these count as overdue risk signals; routine tasks show as pending
+  critical?: boolean;
 };
 
 export type RiskCheckIn = {
@@ -55,6 +63,14 @@ export function isOverdue(due: Date | string, now: Date = new Date()): boolean {
 
 export function overdueTasks(hire: RiskHire, now: Date = new Date()): RiskTask[] {
   return hire.tasks.filter((t) => !t.completed && isOverdue(t.dueDate, now));
+}
+
+// What the risk engine counts as overdue. For high-stake hires, only
+// role-critical tasks matter — an overdue compliance module is pending,
+// not a flight-risk signal. For everyone else, every overdue task counts.
+export function riskOverdueTasks(hire: RiskHire, now: Date = new Date()): RiskTask[] {
+  const overdue = overdueTasks(hire, now);
+  return hire.highStake === true ? overdue.filter((t) => t.critical) : overdue;
 }
 
 export function lowScores(
@@ -115,13 +131,15 @@ export function assessRisk(hire: RiskHire, now: Date = new Date()): RiskAssessme
     );
   }
 
-  const overdue = overdueTasks(hire, now);
+  const overdue = riskOverdueTasks(hire, now);
   const overdueThreshold = highStake
     ? HIGH_STAKE_OVERDUE_THRESHOLD
     : OVERDUE_TASK_THRESHOLD;
   if (overdue.length >= overdueThreshold) {
     reasons.push(
-      `${overdue.length} overdue task${overdue.length === 1 ? "" : "s"} (e.g. "${overdue[0].title}")`
+      `${overdue.length} overdue ${highStake ? "critical " : ""}task${
+        overdue.length === 1 ? "" : "s"
+      } (e.g. "${overdue[0].title}")`
     );
   }
 

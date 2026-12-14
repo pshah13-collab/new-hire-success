@@ -15,12 +15,21 @@ export type TaskItem = {
   completed: boolean;
   completedAt: Date | string | null;
   autoCompleted: boolean;
+  critical: boolean;
 };
 
 const input =
   "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100";
 
-export default function TaskList({ hireId, tasks }: { hireId: string; tasks: TaskItem[] }) {
+export default function TaskList({
+  hireId,
+  tasks,
+  highStake = false,
+}: {
+  hireId: string;
+  tasks: TaskItem[];
+  highStake?: boolean;
+}) {
   const router = useRouter();
   const [showAdd, setShowAdd] = useState(false);
   const [title, setTitle] = useState("");
@@ -154,6 +163,9 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
         )}
         {tasks.map((task) => {
           const overdue = !task.completed && isOverdue(task.dueDate);
+          // For high-stake hires, overdue routine tasks are pending, not
+          // an alarm — only role-critical tasks turn the dial.
+          const soft = highStake && !task.critical && overdue;
           return (
             <li key={task.id} className={`flex items-start gap-3 px-5 py-3 ${task.completed ? "bg-slate-50/60" : ""}`}>
               <button
@@ -182,13 +194,18 @@ export default function TaskList({ hireId, tasks }: { hireId: string; tasks: Tas
                 </p>
                 {task.description && <p className="text-xs text-slate-500">{task.description}</p>}
                 <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <DuePill dueDate={task.dueDate} completed={task.completed} />
+                  <DuePill dueDate={task.dueDate} completed={task.completed} soft={soft} />
                   {task.completed ? (
                     <span className="text-xs text-emerald-600">
                       Done {task.completedAt ? fmtDate(task.completedAt) : ""}
                     </span>
                   ) : (
-                    overdue && <span className="text-xs text-red-600">Due {fmtDate(task.dueDate)}</span>
+                    overdue && !soft && <span className="text-xs text-red-600">Due {fmtDate(task.dueDate)}</span>
+                  )}
+                  {task.critical && !task.completed && (
+                    <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700">
+                      key task
+                    </span>
                   )}
                   {task.autoCompleted && (
                     <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">

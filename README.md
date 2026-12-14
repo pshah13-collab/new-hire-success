@@ -67,7 +67,7 @@ A full field-level entity relationship diagram is in [ARCHITECTURE.md](ARCHITECT
 
 The plain-language risk summaries are **not machine learning and require no API keys**. They are produced by a built-in, deterministic engine:
 
-1. **Rule-based scoring** — concrete signals from the hire's own records (low manager/teammate/environment scores, overdue tasks past a 2-day grace window, missed check-ins, high-stake role) are weighted into a 0–100 flight-risk score.
+1. **Rule-based scoring** — concrete signals from the hire's own records (low manager/teammate/environment scores, overdue tasks past a 2-day grace window, missed check-ins, high-stake role) are weighted into a 0–100 flight-risk score. Tasks are role-weighted: for high-stake hires (leads, managers, hard-to-replace roles), only **key tasks** — manager training, goal-setting, first delivery — count as overdue risk signals, while routine items like compliance training simply show as pending.
 2. **Keyword sentiment analysis** — check-in comments are scanned against a sentiment/theme lexicon (e.g. absent manager, no feedback, blocked work), including contradictions between a score and its comment.
 3. **Template compilation** — the summary, concerns, positives and recommended actions are assembled from those findings. Every statement traces back to a stored fact.
 

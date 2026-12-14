@@ -86,6 +86,7 @@ erDiagram
         boolean completed "default false"
         datetime completed_at "nullable"
         boolean auto_completed "default false"
+        boolean critical "role-critical tasks weigh into risk for high-stake hires"
         datetime created_at
     }
 

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { DEFAULT_TASKS, checkInDates, addDays } from "@/lib/onboarding";
+import { HIGH_STAKE_ROLE_PATTERN } from "@/lib/risk";
 
 const hireInclude = {
   tasks: { orderBy: { dueDate: "asc" as const } },
@@ -51,12 +52,16 @@ export async function POST(req: NextRequest) {
         department,
         managerName,
         startDate,
-        highStake: body.highStake === true,
+        highStake:
+          body.highStake === undefined
+            ? HIGH_STAKE_ROLE_PATTERN.test(role)
+            : body.highStake === true,
         tasks: {
           create: DEFAULT_TASKS.map((t) => ({
             title: t.title,
             description: t.description,
             dueDate: addDays(startDate, t.dueAfterDays),
+            critical: t.critical,
           })),
         },
         checkIns: {

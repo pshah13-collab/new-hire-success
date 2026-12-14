@@ -63,6 +63,10 @@ model Task {
   completed   Boolean   @default(false)
   completedAt DateTime? @map("completed_at")
   autoCompleted Boolean @default(false) @map("auto_completed")
+  // Role-critical tasks (manager training, goal-setting, first delivery)
+  // weigh into the risk score; routine tasks (compliance, paperwork) only
+  // show as pending.
+  critical    Boolean   @default(false) @map("critical")
   createdAt   DateTime  @default(now()) @map("created_at")
 
   newHire NewHire @relation(fields: [newHireId], references: [id], onDelete: Cascade)

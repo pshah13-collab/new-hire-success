@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
-import { assessRisk, isOverdue } from "@/lib/risk";
+import { assessRisk, isOverdue, riskOverdueTasks } from "@/lib/risk";
 import { RiskBadge, StatusBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard } from "@/lib/format";
 import HireForm from "@/components/HireForm";
@@ -76,7 +76,8 @@ async function HireDetailContent({
   const activeRisk = risk.atRisk && hire.status === "ACTIVE";
   const daysIn = daysOnBoard(hire.startDate);
   const doneTasks = hire.tasks.filter((t) => t.completed).length;
-  const overdueCount = hire.tasks.filter(
+  const overdueCount = riskOverdueTasks(hire).length;
+  const overdueTotal = hire.tasks.filter(
     (t) => !t.completed && isOverdue(t.dueDate)
   ).length;
   const doneCheckIns = hire.checkIns.filter((c) => c.completed).length;
@@ -220,9 +221,13 @@ async function HireDetailContent({
             </dd>
           </div>
           <div className="rounded-lg bg-slate-50 p-3">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Overdue tasks</dt>
+            <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {hire.highStake ? "Overdue key tasks" : "Overdue tasks"}
+            </dt>
             <dd className={`text-lg font-bold ${overdueCount > 0 ? "text-red-600" : "text-slate-800"}`}>
-              {overdueCount}
+              {hire.highStake && overdueTotal > overdueCount
+                ? `${overdueCount} of ${overdueTotal}`
+                : overdueCount}
             </dd>
           </div>
           <div className="rounded-lg bg-slate-50 p-3">
@@ -245,7 +250,7 @@ async function HireDetailContent({
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <TaskList hireId={hire.id} tasks={hire.tasks} />
+        <TaskList hireId={hire.id} tasks={hire.tasks} highStake={hire.highStake} />
         <CheckInList
           checkIns={hire.checkIns.map((c) => ({
             ...c,

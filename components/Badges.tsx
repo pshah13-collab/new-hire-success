@@ -61,10 +61,20 @@ export function ScorePill({ score, label }: { score: number; label?: string }) {
   );
 }
 
-export function DuePill({ dueDate, completed }: { dueDate: Date | string; completed: boolean }) {
+export function DuePill({
+  dueDate,
+  completed,
+  soft = false,
+}: {
+  dueDate: Date | string;
+  completed: boolean;
+  // soft: show as pending (amber) instead of overdue (red) — used for
+  // routine tasks of high-stake hires
+  soft?: boolean;
+}) {
   const days = daysUntil(dueDate);
   if (completed) return null;
-  if (days < -OVERDUE_GRACE_DAYS)
+  if (days < -OVERDUE_GRACE_DAYS && !soft)
     return (
       <span className="rounded-md bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
         Overdue by {Math.abs(days)}d
@@ -73,7 +83,7 @@ export function DuePill({ dueDate, completed }: { dueDate: Date | string; comple
   if (days < 0)
     return (
       <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
-        Due {Math.abs(days)}d ago
+        {soft ? "Pending" : "Due"} {Math.abs(days)}d ago
       </span>
     );
   if (days === 0)

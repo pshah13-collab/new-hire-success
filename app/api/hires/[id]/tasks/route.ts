@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { isCriticalTask } from "@/lib/onboarding";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     );
 
   const task = await db.task.create({
-    data: { newHireId: id, title, description, dueDate },
+    data: { newHireId: id, title, description, dueDate, critical: isCriticalTask(title) },
   });
   return NextResponse.json(task, { status: 201 });
 }
