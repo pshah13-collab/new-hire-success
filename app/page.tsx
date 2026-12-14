@@ -3,6 +3,46 @@ import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { assessRisk, checkInAverage, riskOverdueTasks, isOverdue } from "@/lib/risk";
 import { managerPatterns, departmentPatterns, quietDepartures, quietDepartureManagerPatterns } from "@/lib/ai/patterns";
+import CreateFollowUpsButton from "@/components/CreateFollowUpsButton";
+
+// Playbook actions a pattern can trigger. Titles double as dedup keys:
+// a hire with an open action of the same title is not targeted again.
+const MANAGER_PLAY_TITLE = "Coach the manager on the feedback";
+const QUIET_PLAY_TITLE = "Hold a skip-level listening conversation";
+const DEPARTMENT_PLAY_TITLE = "Run a workload triage for the team";
+
+function PatternFollowUp({
+  ids,
+  total,
+  title,
+  detail,
+  owner,
+  dueInDays,
+  label,
+}: {
+  ids: string[];
+  total: number;
+  title: string;
+  detail: string;
+  owner: string;
+  dueInDays: number;
+  label: string;
+}) {
+  if (total === 0) return null;
+  if (ids.length === 0) {
+    return <p className="mt-2 text-xs font-medium text-emerald-700">Follow-ups already open ✓</p>;
+  }
+  return (
+    <CreateFollowUpsButton
+      hireIds={ids}
+      title={title}
+      detail={detail}
+      owner={owner}
+      dueInDays={dueInDays}
+      label={label}
+    />
+  );
+}
 import { RiskBadge, PriorityBadge } from "@/components/Badges";
 import { fmtDate, daysOnBoard, fmtShortDate } from "@/lib/format";
 import { HireStatus } from "@prisma/client";
@@ -109,6 +149,19 @@ async function DashboardContent() {
     if (vals.length === 0) return "—";
     return (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
   };
+
+  // Pattern follow-ups dedup: skip hires that already have the same
+  // action open (or in progress) so the button never double-creates.
+  const openActionKeys = new Set(
+    hires
+      .flatMap((h) =>
+        h.actions
+          .filter((a) => a.status === "OPEN" || a.status === "IN_PROGRESS")
+          .map((a) => `${h.id}:${a.title}`)
+      )
+  );
+  const withoutOpen = (ids: string[], title: string) =>
+    ids.filter((id) => !openActionKeys.has(`${id}:${title}`));
 
   // Check-ins that should happen now or are already missed, across active hires
   const dueCheckIns = active
@@ -253,26 +306,53 @@ async function DashboardContent() {
               <p className="mt-2 text-sm text-slate-500">No manager-level pattern in the current data.</p>
             ) : (
               <ul className="mt-2 space-y-2">
-                {quietMgrPatterns.map((p) => (
-                  <li key={p.manager} className="rounded-lg border border-amber-100 bg-amber-50/60 p-3">
-                    <p className="text-sm font-semibold text-slate-800">{p.manager}</p>
-                    <p className="text-xs text-amber-700">
-                      {p.departures} hires left in their first 90 days despite healthy check-in scores —
-                      the pattern points at the manager, not the onboarding
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">{p.names.join(", ")}</p>
-                  </li>
-                ))}
-                {mgrPatterns.map((p) => (
-                  <li key={p.manager} className="rounded-lg border border-red-100 bg-red-50/60 p-3">
-                    <p className="text-sm font-semibold text-slate-800">{p.manager}</p>
-                    <p className="text-xs text-red-700">
-                      {p.flaggedHires} of {p.totalHires} recent hires flagged
-                      {p.lowManagerScores > 0 ? ` · ${p.lowManagerScores} low manager-support scores` : ""}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-500">{p.hireNames.join(", ")}</p>
-                  </li>
-                ))}
+                {quietMgrPatterns.map((p) => {
+                  const targets = active
+                    .filter((h) => h.managerName === p.manager)
+                    .map((h) => h.id);
+                  const pending = withoutOpen(targets, QUIET_PLAY_TITLE);
+                  return (
+                    <li key={p.manager} className="rounded-lg border border-amber-100 bg-amber-50/60 p-3">
+                      <p className="text-sm font-semibold text-slate-800">{p.manager}</p>
+                      <p className="text-xs text-amber-700">
+                        {p.departures} hires left in their first 90 days despite healthy check-in scores —
+                        the pattern points at the manager, not the onboarding
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">{p.names.join(", ")}</p>
+                      <PatternFollowUp
+                        ids={pending}
+                        total={targets.length}
+                        title={QUIET_PLAY_TITLE}
+                        detail={`Two or more hires left ${p.manager}'s team within 90 days despite healthy check-ins. Meet their current teammates without the manager present to hear the unfiltered version; themes go back to the manager as patterns, never as quotes.`}
+                        owner="HR"
+                        dueInDays={5}
+                        label="Schedule skip-levels"
+                      />
+                    </li>
+                  );
+                })}
+                {mgrPatterns.map((p) => {
+                  const pending = withoutOpen(p.hireIds, MANAGER_PLAY_TITLE);
+                  return (
+                    <li key={p.manager} className="rounded-lg border border-red-100 bg-red-50/60 p-3">
+                      <p className="text-sm font-semibold text-slate-800">{p.manager}</p>
+                      <p className="text-xs text-red-700">
+                        {p.flaggedHires} of {p.totalHires} recent hires flagged
+                        {p.lowManagerScores > 0 ? ` · ${p.lowManagerScores} low manager-support scores` : ""}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">{p.hireNames.join(", ")}</p>
+                      <PatternFollowUp
+                        ids={pending}
+                        total={p.hireIds.length}
+                        title={MANAGER_PLAY_TITLE}
+                        detail={`${p.flaggedHires} of ${p.totalHires} recent hires under ${p.manager} are flagged${p.lowManagerScores > 0 ? `, with ${p.lowManagerScores} low manager-support score(s)` : ""}. Review the onboarding behavior as patterns, agree on two concrete changes, and set a date to check whether the scores move.`}
+                        owner="HR"
+                        dueInDays={7}
+                        label="Start manager coaching"
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -282,15 +362,27 @@ async function DashboardContent() {
               <p className="mt-2 text-sm text-slate-500">No department-level pattern in the current data.</p>
             ) : (
               <ul className="mt-2 space-y-2">
-                {deptPatterns.map((p) => (
-                  <li key={p.department} className="rounded-lg border border-amber-100 bg-amber-50/60 p-3">
-                    <p className="text-sm font-semibold text-slate-800">{p.department}</p>
-                    <p className="text-xs text-amber-700">
-                      {p.overdueTasks} overdue onboarding tasks across {p.hires} hires
-                      {p.avgCheckIn != null ? ` · avg check-in ${p.avgCheckIn}/5` : ""}
-                    </p>
-                  </li>
-                ))}
+                {deptPatterns.map((p) => {
+                  const pending = withoutOpen(p.hireIds, DEPARTMENT_PLAY_TITLE);
+                  return (
+                    <li key={p.department} className="rounded-lg border border-amber-100 bg-amber-50/60 p-3">
+                      <p className="text-sm font-semibold text-slate-800">{p.department}</p>
+                      <p className="text-xs text-amber-700">
+                        {p.overdueTasks} overdue onboarding tasks across {p.hires} hires
+                        {p.avgCheckIn != null ? ` · avg check-in ${p.avgCheckIn}/5` : ""}
+                      </p>
+                      <PatternFollowUp
+                        ids={pending}
+                        total={p.hireIds.length}
+                        title={DEPARTMENT_PLAY_TITLE}
+                        detail={`${p.overdueTasks} overdue onboarding tasks across ${p.hires} hires in ${p.department}${p.avgCheckIn != null ? ` · average check-in ${p.avgCheckIn}/5` : ""}. Walk the blockers point by point, clear the cheapest this week, and give dates for the rest.`}
+                        owner="HR"
+                        dueInDays={5}
+                        label="Create workload triage"
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

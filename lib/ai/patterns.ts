@@ -29,6 +29,8 @@ export type ManagerPattern = {
   flaggedHires: number;
   lowManagerScores: number; // completed check-ins scoring <=2 on manager
   hireNames: string[];
+  // the flagged (active) hires — the targets a follow-up applies to
+  hireIds: string[];
 };
 
 // ---- Quiet departures ------------------------------------------------------
@@ -117,6 +119,9 @@ export type DepartmentPattern = {
   hires: number;
   overdueTasks: number;
   avgCheckIn: number | null;
+  // hires in the department with at least one overdue task — the targets
+  // a workload triage applies to
+  hireIds: string[];
 };
 
 export function managerPatterns(hires: PatternHire[]): ManagerPattern[] {  const byManager = new Map<string, PatternHire[]>();
@@ -130,7 +135,8 @@ export function managerPatterns(hires: PatternHire[]): ManagerPattern[] {  const
   const patterns: ManagerPattern[] = [];
   for (const [manager, group] of byManager) {
     if (group.length < 2) continue;
-    const flagged = group.filter((h) => assessRisk(h).atRisk).length;
+    const flaggedHires = group.filter((h) => assessRisk(h).atRisk);
+    const flagged = flaggedHires.length;
     const lowManagerScores = group.reduce(
       (sum, h) => sum + lowScores(h).filter((l) => l.question === "Manager").length,
       0
@@ -143,6 +149,7 @@ export function managerPatterns(hires: PatternHire[]): ManagerPattern[] {  const
         flaggedHires: flagged,
         lowManagerScores,
         hireNames: group.map((h) => h.name),
+        hireIds: flaggedHires.map((h) => h.id),
       });
     }
   }
@@ -160,7 +167,8 @@ export function departmentPatterns(hires: PatternHire[]): DepartmentPattern[] {
 
   const patterns: DepartmentPattern[] = [];
   for (const [department, group] of byDept) {
-    const overdueCount = group.reduce((sum, h) => sum + overdueTasks(h).length, 0);
+    const overdueHires = group.filter((h) => overdueTasks(h).length > 0);
+    const overdueCount = overdueHires.reduce((sum, h) => sum + overdueTasks(h).length, 0);
     const scores = group
       .flatMap((h) => h.checkIns)
       .filter((c) => c.completed)
@@ -175,6 +183,7 @@ export function departmentPatterns(hires: PatternHire[]): DepartmentPattern[] {
       hires: group.length,
       overdueTasks: overdueCount,
       avgCheckIn,
+      hireIds: overdueHires.map((h) => h.id),
     });
   }
   return patterns
