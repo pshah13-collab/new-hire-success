@@ -45,6 +45,8 @@ type SeedHire = {
   tasksDone?: number;
   // extra overdue, unfinished tasks to simulate a stalled onboarding
   extraOverdue?: number;
+  // titles forced complete regardless of the tasksDone cut-off
+  forceCompleted?: string[];
   checkIns: SeedCheckIn[];
   actions?: SeedAction[];
 };
@@ -437,8 +439,10 @@ async function main() {
     const tasks = DEFAULT_TASKS.map((t, i) => {
       const dueDate = addDays(startDate, t.dueAfterDays);
       // the first `tasksDone` items are completed; of the rest, the
-      // first `extraOverdue` become overdue (due date already passed)
-      const completed = i < (seed.tasksDone ?? 0);
+      // first `extraOverdue` become overdue (due date already passed);
+      // `forceCompleted` titles complete regardless of order
+      const completed =
+        i < (seed.tasksDone ?? 0) || (seed.forceCompleted ?? []).includes(t.title);
       const forcedOverdue = !completed && i < (seed.tasksDone ?? 0) + (seed.extraOverdue ?? 0);
       return {
         title: t.title,

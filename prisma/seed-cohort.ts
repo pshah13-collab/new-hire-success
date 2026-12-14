@@ -34,6 +34,9 @@ export type SeedHire = {
   leftReason?: LeftReason | null;
   tasksDone?: number;
   extraOverdue?: number;
+  // titles forced complete regardless of the tasksDone cut-off — lets a
+  // demo hire have its key tasks done while routine ones lag
+  forceCompleted?: string[];
   checkIns: SeedCheckIn[];
   actions?: SeedAction[];
 };
@@ -128,6 +131,38 @@ function healthyCheckIns(s: number, v: number): SeedCheckIn[] {
   if (s >= 92)
     c.push({ dayNumber: 90, completed: true, managerScore: 5, teamScore: 4, environmentScore: 5, comments: pick(HEALTHY_90, v) });
   return c;
+}
+
+// Role-weighted risk, demonstrated: a manager hire whose KEY task
+// (30-day goals) is overdue flags the risk engine, while the routine
+// compliance task that is equally late merely shows as pending.
+function criticalOverdueHire(
+  name: string, role: string, dept: string, mgr: string, startDaysAgo: number
+): SeedHire {
+  const v = nextStory();
+  return {
+    ...base(name, role, dept, mgr, startDaysAgo),
+    status: HireStatus.ACTIVE,
+    tasksDone: 4,
+    extraOverdue: 1,
+    forceCompleted: ["First solo task delivered"],
+    checkIns: healthyCheckIns(startDaysAgo, v),
+  };
+}
+
+// The mirror image: same kind of hire, but the key tasks are done and only
+// routine compliance training lags — healthy, with pending items.
+function routinePendingHire(
+  name: string, role: string, dept: string, mgr: string, startDaysAgo: number
+): SeedHire {
+  const v = nextStory();
+  return {
+    ...base(name, role, dept, mgr, startDaysAgo),
+    status: HireStatus.ACTIVE,
+    tasksDone: 4,
+    forceCompleted: ["30-day goals set with manager", "First solo task delivered"],
+    checkIns: healthyCheckIns(startDaysAgo, v),
+  };
 }
 
 function healthyHire(name: string, role: string, dept: string, mgr: string, startDaysAgo: number): SeedHire {
@@ -380,6 +415,10 @@ export function generateCohort(): SeedHire[] {
     quietLeftHire("Noor Haddad", "Platform Engineer", DEPT_ENG, "Victor Hale", 95, 40, LeftReason.PERSONAL),
     quietLeftHire("Sam Okoro", "Solutions Architect", DEPT_ENG, "Victor Hale", 75, 28, LeftReason.TEAM),
     healthyHire("Umara Sheikh", "DevOps Engineer", DEPT_ENG, "Victor Hale", 50),
+    // Role-weighted task priority demos (both high-stake manager roles):
+    // key task overdue -> flagged; routine overdue -> pending, healthy.
+    criticalOverdueHire("Marco Reyes", "Engineering Manager", DEPT_ENG, MGR_DANA, 45),
+    routinePendingHire("Ingrid Novel", "Sales Manager", DEPT_SALES, MGR_ELENA, 40),
     quietLeftHire("Talia Brooks", "Support Enablement Lead", DEPT_SUP, MGR_GRACE, 70, 25, LeftReason.PERSONAL),
   ];
 }
