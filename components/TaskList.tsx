@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { DuePill } from "@/components/Badges";
 import Notice from "@/components/Notice";
 import { isOverdue } from "@/lib/risk";
-import { fmtDate, daysUntil } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 
 export type TaskItem = {
   id: string;

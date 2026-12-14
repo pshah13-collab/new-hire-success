@@ -127,18 +127,6 @@ async function DashboardContent() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Overview</h1>
         </div>
-        <Link
-          href="/impact"
-          className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-        >
-          Impact →
-        </Link>
-        <Link
-          href="/hires"
-          className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
-        >
-          Manage hires →
-        </Link>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

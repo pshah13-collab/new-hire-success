@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ActionStatus } from "@prisma/client";
 import Notice from "@/components/Notice";
 import { isOverdue } from "@/lib/risk";
-import { fmtDate, daysUntil } from "@/lib/format";
+import { fmtDate } from "@/lib/format";
 
 export type ActionRow = {
   id: string;
