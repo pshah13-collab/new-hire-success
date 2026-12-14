@@ -20,6 +20,7 @@ import { checkInAverage } from "@/lib/risk";
 import { leftReasonLabel } from "@/lib/labels";
 import type { RecommendedAction } from "@/lib/ai/types";
 import Notice from "@/components/Notice";
+import { getHireSuggestions } from "@/lib/suggestions";
 
 export default function HireDetailPage({
   params,
@@ -69,6 +70,7 @@ async function HireDetailContent({
       })
     : [];
   const managerQuietDepartures = quietDepartures(managerLeftHires);
+  const suggestions = await getHireSuggestions();
 
   const risk = assessRisk(hire);
   const activeRisk = risk.atRisk && hire.status === "ACTIVE";
@@ -259,7 +261,7 @@ async function HireDetailContent({
           Edit profile
         </summary>
         <div className="border-t border-slate-100 px-5 py-4">
-          <HireForm mode="edit" hire={hire} />
+          <HireForm mode="edit" hire={hire} suggestions={suggestions} />
         </div>
       </details>
     </div>

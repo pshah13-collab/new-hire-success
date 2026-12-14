@@ -7,6 +7,7 @@ import { fmtDate, daysOnBoard } from "@/lib/format";
 import { HireStatus } from "@prisma/client";
 import AddHireToggle from "@/components/AddHireToggle";
 import Notice from "@/components/Notice";
+import { getHireSuggestions } from "@/lib/suggestions";
 import { leftReasonLabel } from "@/lib/labels";
 import { fmtShortDate } from "@/lib/format";
 
@@ -21,7 +22,9 @@ export default function HiresPage({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Hires</h1>
         </div>
-        <AddHireToggle />
+        <Suspense fallback={null}>
+          <AddHireControls />
+        </Suspense>
       </div>
       <Suspense fallback={null}>
         <RemovedNotice searchParams={searchParams} />
@@ -45,6 +48,11 @@ async function RemovedNotice({
       Hire removed, along with their tasks, check-ins and action plan.
     </Notice>
   );
+}
+
+async function AddHireControls() {
+  const suggestions = await getHireSuggestions();
+  return <AddHireToggle suggestions={suggestions} />;
 }
 
 async function HiresTable() {

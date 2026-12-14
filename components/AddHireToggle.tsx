@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import HireForm from "@/components/HireForm";
+import type { HireSuggestions } from "@/lib/suggestions";
 
-export default function AddHireToggle() {
+export default function AddHireToggle({ suggestions }: { suggestions?: HireSuggestions }) {
   const [open, setOpen] = useState(false);
 
   if (!open) {
@@ -20,7 +21,7 @@ export default function AddHireToggle() {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="mb-4 font-semibold">Add a new hire</h2>
-      <HireForm mode="create" onDone={() => setOpen(false)} />
+      <HireForm mode="create" onDone={() => setOpen(false)} suggestions={suggestions} />
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useId } from "react";
 import { useRouter } from "next/navigation";
 import type { HireStatus } from "@prisma/client";
 import { toDateInputValue } from "@/lib/format";
 import { LEFT_REASONS } from "@/lib/labels";
 import Notice from "@/components/Notice";
+import type { HireSuggestions } from "@/lib/suggestions";
 
 type ExistingHire = {
   id: string;
@@ -42,12 +43,18 @@ export default function HireForm({
   mode,
   hire,
   onDone,
+  suggestions,
 }: {
   mode: "create" | "edit";
   hire?: ExistingHire;
   onDone?: () => void;
+  suggestions?: HireSuggestions;
 }) {
   const router = useRouter();
+  const uid = useId();
+  const rolesId = `${uid}-roles`;
+  const departmentsId = `${uid}-departments`;
+  const managersId = `${uid}-managers`;
   const [form, setForm] = useState(() =>
     hire
       ? {
@@ -139,19 +146,58 @@ export default function HireForm({
 
       <div>
         <label className={label}>Role</label>
-        <input className={input} value={form.role} onChange={(e) => set("role", e.target.value)} placeholder="Software Engineer" />
+        <input
+          className={input}
+          list={suggestions ? rolesId : undefined}
+          value={form.role}
+          onChange={(e) => set("role", e.target.value)}
+          placeholder="Software Engineer"
+        />
+        {suggestions && (
+          <datalist id={rolesId}>
+            {suggestions.roles.map((r) => (
+              <option key={r} value={r} />
+            ))}
+          </datalist>
+        )}
         {fieldErrors.role && <p className="mt-1 text-xs text-red-600">{fieldErrors.role}</p>}
       </div>
 
       <div>
         <label className={label}>Department</label>
-        <input className={input} value={form.department} onChange={(e) => set("department", e.target.value)} placeholder="Engineering" />
+        <input
+          className={input}
+          list={suggestions ? departmentsId : undefined}
+          value={form.department}
+          onChange={(e) => set("department", e.target.value)}
+          placeholder="Engineering"
+        />
+        {suggestions && (
+          <datalist id={departmentsId}>
+            {suggestions.departments.map((d) => (
+              <option key={d} value={d} />
+            ))}
+          </datalist>
+        )}
         {fieldErrors.department && <p className="mt-1 text-xs text-red-600">{fieldErrors.department}</p>}
       </div>
 
       <div>
         <label className={label}>Manager</label>
-        <input className={input} value={form.managerName} onChange={(e) => set("managerName", e.target.value)} placeholder="Dana Whitfield" />
+        <input
+          className={input}
+          list={suggestions ? managersId : undefined}
+          value={form.managerName}
+          onChange={(e) => set("managerName", e.target.value)}
+          placeholder="Dana Whitfield"
+        />
+        {suggestions && (
+          <datalist id={managersId}>
+            {suggestions.managers.map((m) => (
+              <option key={m} value={m} />
+            ))}
+          </datalist>
+        )}
         {fieldErrors.managerName && <p className="mt-1 text-xs text-red-600">{fieldErrors.managerName}</p>}
       </div>
 
