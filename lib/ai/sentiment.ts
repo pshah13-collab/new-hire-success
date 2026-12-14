@@ -32,8 +32,8 @@ const POSITIVE_WORDS: Record<string, number> = {
   wonderful: 0.6, excellent: 0.7, love: 0.7, loved: 0.7, loving: 0.6,
   like: 0.2, liked: 0.3, enjoy: 0.5, enjoying: 0.6, enjoyed: 0.5,
   happy: 0.6, excited: 0.6, grateful: 0.5, thankful: 0.5,
-  supportive: 0.6, helpful: 0.4, friendly: 0.5, welcoming: 0.6,
-  inclusive: 0.5, included: 0.5, appreciated: 0.5, valued: 0.5,
+  supportive: 0.6, supported: 0.6, support: 0.25, helpful: 0.4, friendly: 0.5,
+  welcoming: 0.6, approachable: 0.5, available: 0.3, inclusive: 0.5, included: 0.5, appreciated: 0.5, valued: 0.5,
   comfortable: 0.4, confident: 0.4, clear: 0.3, clarity: 0.3,
   learning: 0.3, growing: 0.4, improving: 0.4, improved: 0.4,
   smooth: 0.3, easy: 0.2, fast: 0.15, quick: 0.15, motivated: 0.5,
@@ -43,20 +43,42 @@ const POSITIVE_WORDS: Record<string, number> = {
 };
 
 // Negations flip the sign of the word that follows (within 3 tokens).
+// Both apostrophe and no-apostrophe spellings are listed — people often
+// type "doesnt" or "dont" when writing check-in comments.
 const NEGATIONS = new Set([
   "not", "no", "never", "isn't", "wasn't", "aren't", "weren't", "don't",
   "didn't", "doesn't", "hasn't", "haven't", "can't", "cannot", "couldn't",
   "won't", "wouldn't", "hardly", "barely", "rarely", "lack", "lacking",
-  "without",
+  "without", "isnt", "wasnt", "arent", "werent", "dont", "didnt", "doesnt",
+  "hasnt", "havent", "cant", "couldnt", "wont", "wouldnt",
 ]);
 
-// Phrases that signal trouble even without lexicon words.
+// Phrases that signal trouble even without lexicon words. Manager
+// availability gets its own set: "no time for me", cancelled 1:1s and
+// rarely seeing the manager are classic quiet-departure signals, and they
+// rarely use standard sentiment words.
 const NEGATIVE_PHRASES: Record<string, number> = {
-  "doesn't know": 0.4, "don't know": 0.4, "hasn't had": 0.4,
-  "haven't had": 0.4, "never had": 0.5, "no idea": 0.5, "not sure": 0.25,
+  "doesn't know": 0.4, "don't know": 0.4, "doesnt know": 0.4, "dont know": 0.4,
+  "hasn't had": 0.4, "hasnt had": 0.4, "haven't had": 0.4, "havent had": 0.4,
+  "never had": 0.5, "no idea": 0.5, "not sure": 0.25,
   "nothing yet": 0.3, "left out": 0.5, "on my own": 0.4, "figuring out alone": 0.4,
   "no one": 0.4, "nobody": 0.4, "still waiting": 0.4, "i guess": 0.25,
   "was told": 0.2, "supposed to": 0.25,
+  // manager time & access
+  "doesn't have time": 0.45, "doesnt have time": 0.45, "don't have time": 0.45,
+  "dont have time": 0.45, "never have time": 0.5, "not much time": 0.4,
+  "doesn't have much time": 0.45, "doesnt have much time": 0.45,
+  "don't have much time": 0.45, "dont have much time": 0.45,
+  "no time for": 0.45, "no time to": 0.35, "hardly any time": 0.45,
+  "barely see": 0.5, "hardly see": 0.5, "rarely see": 0.45, "never see": 0.5,
+  "too busy": 0.4, "always busy": 0.4, "so busy": 0.3,
+  "cancelled on me": 0.45, "cancelled our": 0.4, "canceled our": 0.4,
+  "reschedul": 0.3, "last minute": 0.25, "unavailable": 0.4,
+  "avoids me": 0.5, "avoided me": 0.5, "missed our": 0.35, "stood me up": 0.6,
+  "hard to book": 0.4, "no 1:1": 0.45, "no one on one": 0.45,
+  "no guidance": 0.45, "without guidance": 0.4, "no feedback": 0.45,
+  "no support": 0.45, "need support": 0.3, "need more support": 0.35,
+  "figure it out on my own": 0.45,
 };
 
 const NEGATIVE_SINGLE_WORDS: Record<string, number> = {
@@ -75,6 +97,8 @@ const THEME_KEYWORDS: Record<Exclude<ThemeTag, "other">, string[]> = {
     "guidance", "direction", "feedback", "micromanag", "unreachable",
     "hard to reach", "unresponsive", "leadership", "check-in",
     "checkin", "review", "expectations set", "supportive", "support",
+    "barely see", "hardly see", "rarely see", "never see", "no time",
+    "cancelled our", "canceled our", "reschedul", "unavailable",
   ],
   teammates: [
     "team", "teammate", "teammates", "colleague", "colleagues", "coworker",
