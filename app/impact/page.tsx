@@ -305,7 +305,7 @@ async function ImpactContent() {
             flagDay: o.flagDay,
             flaggedByTasks: o.flaggedByTasks,
             outcome: o.outcome,
-            followUp: o.followUp,
+            followUp: o.followUp as "done" | "open" | "none",
             actionsCount: hire.actions.length,
             doneCheckIns: hire.checkIns
               .filter((c) => c.completed)

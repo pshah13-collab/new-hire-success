@@ -22,7 +22,7 @@ export type FlaggedRow = {
   flagDay: number | null;
   flaggedByTasks: boolean;
   outcome: OutcomeStatus;
-  followUp: string;
+  followUp: "done" | "open" | "none";
   actionsCount: number;
   doneCheckIns: { id: string; dayNumber: number; avg: number | null }[];
   nextCheckIn: { dayNumber: number; scheduledDate: Date | string } | null;
@@ -45,9 +45,9 @@ function distinct(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
-const FOLLOW_UP_LABELS: Record<string, string> = {
+const FOLLOW_UP_LABELS: Record<"done" | "open" | "none", string> = {
   done: "Follow-up done",
-  "in-progress": "Follow-up in progress",
+  open: "Follow-up open",
   none: "No follow-up yet",
 };
 
