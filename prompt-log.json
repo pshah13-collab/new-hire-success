@@ -1,0 +1,203 @@
+{
+  "project": "New Hire Success",
+  "repository": "https://github.com/pshah13-collab/new-hire-success",
+  "assistant": "Viber (model: viber-1)",
+  "generatedAt": "2026-12-14",
+  "note": "Log of the human prompts that drove this project's development. Prompts marked 'verbatim' are exact; 'paraphrased' entries are faithful summaries of prompts from earlier working sessions whose exact wording was not recorded. 'outcome' names the commit that each prompt produced.",
+  "sessions": [
+    {
+      "phase": "Initial build and foundations",
+      "prompts": [
+        {
+          "id": 1,
+          "source": "paraphrased",
+          "prompt": "Build an internal HR tool that makes the first 90 days of every new hire visible, actionable and measurable: detect risk, explain it in plain language, act on it with follow-ups, and verify whether the follow-ups worked.",
+          "outcome": "initial application (Next.js + Prisma + PostgreSQL, Dockerized)"
+        },
+        {
+          "id": 2,
+          "source": "paraphrased",
+          "prompt": "Verify the full API CRUD surface and both primary user workflows end to end against the running app.",
+          "outcome": "API audit and workflow verification (no code change)"
+        },
+        {
+          "id": 3,
+          "source": "paraphrased",
+          "prompt": "Can we detect quiet departures — people who left within their first 90 days even though their check-in feedback was healthy — and surface managers who show a pattern of them?",
+          "outcome": "commit 98a470a"
+        },
+        {
+          "id": 4,
+          "source": "paraphrased",
+          "prompt": "Document the system architecture: problem, intended users, workflows, component responsibilities, a full entity relationship diagram, and how data moves through the app.",
+          "outcome": "commit 8b5b52a (ARCHITECTURE.md)"
+        },
+        {
+          "id": 5,
+          "source": "paraphrased",
+          "prompt": "Make the README work from a fresh clone: env file creation, Prisma client generation on install, Docker build fixes.",
+          "outcome": "commits d7dfcfc, 2b6ffee, 7d26a88"
+        },
+        {
+          "id": 6,
+          "source": "paraphrased",
+          "prompt": "Be honest about what the 'AI' is: the risk summaries are deterministic, not machine learning — fix the wording everywhere.",
+          "outcome": "commits 541fd74, e404fd6"
+        },
+        {
+          "id": 7,
+          "source": "paraphrased",
+          "prompt": "Every action should confirm what happened — add success and error feedback banners for creating, editing, completing and deleting.",
+          "outcome": "commit 366193c"
+        },
+        {
+          "id": 8,
+          "source": "paraphrased",
+          "prompt": "A hire on day one must never show as overdue or at risk — add a grace window before overdue counts as a signal.",
+          "outcome": "commit 706f43d"
+        },
+        {
+          "id": 9,
+          "source": "paraphrased",
+          "prompt": "Rename the app to something HR-appropriate and impactful — 'New Hire Success' — consistently across UI, containers, database and docs.",
+          "outcome": "commit 976486c"
+        },
+        {
+          "id": 10,
+          "source": "paraphrased",
+          "prompt": "Add autocomplete suggestions to the hire form for role, department and manager, sourced from existing data.",
+          "outcome": "commit 4959e3d"
+        },
+        {
+          "id": 11,
+          "source": "paraphrased",
+          "prompt": "Completing a task from a stale browser tab shows a generic warning — make it explain that the page is out of date and should be refreshed.",
+          "outcome": "commit 873b0ae"
+        },
+        {
+          "id": 12,
+          "source": "paraphrased",
+          "prompt": "For high-stake roles, only role-critical overdue tasks (manager training, goal-setting, first delivery) should count as risk signals; routine tasks like compliance training should show as pending, never as an emergency.",
+          "outcome": "commit 487d330"
+        }
+      ]
+    },
+    {
+      "phase": "Working session of 2026-12-14",
+      "prompts": [
+        {
+          "id": 13,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "can you also add on the hire page a filter list like by manager, by employee id, by team, by position etc..",
+          "outcome": "commit d9bb4e0 — Hires page filter bar (search, manager, department, role, status)"
+        },
+        {
+          "id": 14,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "i dont see example for critical task employee",
+          "outcome": "commit c363299 — seeded demo hires Marco Reyes (key task overdue -> At risk) and Ingrid Novel (routine overdue -> On track)"
+        },
+        {
+          "id": 15,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "Continue if you have next steps, or stop and ask for clarification if you are unsure how to proceed.",
+          "outcome": "continued the demo-hire work (seed fixes and verification)"
+        },
+        {
+          "id": 16,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "do the next move",
+          "outcome": "finished the demo-hire seeding (forceCompleted support in the seed)"
+        },
+        {
+          "id": 17,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "i wrote this in the check in for manger \"My manager doesnt have much time i barely see her\" and th AI says neutral tone / manager Neutral tone, no strong signals. — its not neutral tone ..",
+          "outcome": "commit 4145691 — sentiment lexicon catches manager-availability signals, no-apostrophe negations, supported/guidance word family"
+        },
+        {
+          "id": 18,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "is it possible to use an exisiting rnn model to just interpret the tone of the comment",
+          "outcome": "design discussion — recommended a small offline transformer (DistilBERT via transformers.js) instead of an RNN; no code change yet"
+        },
+        {
+          "id": 19,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "yes because i am testing different statements and it is not capturing the emotion",
+          "outcome": "commit 18ef78c — AI_PROVIDER=local: offline DistilBERT scores comment tone, pre-baked into the Docker image, keyword fallback kept"
+        },
+        {
+          "id": 20,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "Flagged hires, one by one — can you have filter here and remove the word one by one",
+          "outcome": "commit 4e25378 — Impact page: 'Flagged hires' section with search/manager/department/outcome/follow-up filters"
+        },
+        {
+          "id": 21,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "remove the manager hire and impact because it is twice on main page",
+          "outcome": "commit 04455f4 — removed the duplicate Impact / Manage hires buttons from the Overview page"
+        },
+        {
+          "id": 22,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "do you think the manager signal and department signal feature we added can be in the workflow somehwere? as those are signs of risk",
+          "outcome": "design discussion — three options proposed; option A recommended (actionable pattern cards)"
+        },
+        {
+          "id": 23,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "okay do A",
+          "outcome": "commit d168224 — pattern cards create bulk follow-up actions (manager coaching, skip-levels, workload triage) with dedup"
+        },
+        {
+          "id": 24,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "okay is everything updated?",
+          "outcome": "verified commits, docs, containers and pages; docs updated for the new features (bdb5542)"
+        },
+        {
+          "id": 25,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "i am unable to open the impact page",
+          "outcome": "commit fb8e71f — fixed the crash: follow-up filter labels used the wrong key ('in-progress' instead of the outcome engine's 'open')"
+        },
+        {
+          "id": 26,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "just to make sure does my read me have this: Application name and description / Intended users and use cases / Required technologies and dependencies / Environment variable names and safe example values / Instructions for starting the application / Instructions for running migrations and seeds / Local application access URLs / Instructions for reproducing the primary user workflows",
+          "outcome": "commit e680483 — README audit against the rubric; migrations and seed instructions made explicit"
+        },
+        {
+          "id": 27,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "whats my commit SHA",
+          "outcome": "informational — e6804836456918f77f4a2d2ee169001969062308 at the time"
+        },
+        {
+          "id": 28,
+          "source": "verbatim",
+          "date": "2026-12-14",
+          "prompt": "can you make a prompt log and commit it in the github as json file",
+          "outcome": "this file"
+        }
+      ]
+    }
+  ]
+}
