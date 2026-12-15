@@ -243,6 +243,7 @@ docker-compose.yml        App + PostgreSQL, wired together
 ## Documentation
 
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — the system in depth: the problem, intended users, primary workflows, component responsibilities, a full entity relationship diagram of the database models, and how information moves from the interface through the API and Prisma to PostgreSQL and back.
+- **[prompt-log.json](prompt-log.json)** — the human prompts that drove this project's development, in order, each mapped to the commit it produced.
 - **[LICENSE](LICENSE)** — MIT.
 
 ## License
