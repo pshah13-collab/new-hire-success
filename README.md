@@ -186,17 +186,29 @@ A few more variables (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`,
 `docker-compose.yml` / the Dockerfile — never put them in `.env`. Never
 commit real API keys; `.env` is git-ignored for exactly that reason.
 
-### Schema changes (migrations)
+### Migrations and seed data
 
-The schema is versioned in `prisma/migrations/`. After editing
-`prisma/schema.prisma`, create a migration and apply it:
+The database schema is versioned in `prisma/migrations/`. The commands
+below work in both options (in Docker prefix them with
+`docker compose exec app`, or let the entrypoint do it — on first boot it
+applies migrations and seeds automatically):
+
+```bash
+# apply committed migrations to the database
+npx prisma migrate deploy
+
+# load the demo dataset (65 hires with tasks, check-ins and risk summaries)
+npx prisma db seed
+```
+
+To change the schema yourself, edit `prisma/schema.prisma` and create a
+migration, then apply it:
 
 ```bash
 npx prisma migrate dev --name describe_the_change
 ```
 
-Both Docker and `migrate deploy` apply committed migrations — never edit
-applied migration files.
+Never edit an applied migration file — add a new one instead.
 
 ## Tech stack
 
