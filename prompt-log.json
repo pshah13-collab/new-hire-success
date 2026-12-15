@@ -1,203 +1,513 @@
 {
   "project": "New Hire Success",
   "repository": "https://github.com/pshah13-collab/new-hire-success",
-  "assistant": "Viber (model: viber-1)",
-  "generatedAt": "2026-12-14",
-  "note": "Log of the human prompts that drove this project's development. Prompts marked 'verbatim' are exact; 'paraphrased' entries are faithful summaries of prompts from earlier working sessions whose exact wording was not recorded. 'outcome' names the commit that each prompt produced.",
-  "sessions": [
+  "coding_agent": "Viber Coding Agent",
+  "source": "Exported Viber session 'New hire onboarding tracker with risk flags' (Dec 9-14, 2026)",
+  "note": "Every prompt is copied verbatim from the exported session, in order. 'n' is the prompt's position in the export. Empty messages and the agent's automatic 'Continue if you have next steps' messages are omitted. Prompts before the GitHub repo existed map to the initial commit 624ea96. 'commit' is listed where a prompt led to a specific commit. The repository was renamed from new-hire-analysis to new-hire-success on Dec 14, 2026 (prompt n.81); the URL above reflects the current name.",
+  "prompt_count": 91,
+  "prompts": [
     {
-      "phase": "Initial build and foundations",
-      "prompts": [
-        {
-          "id": 1,
-          "source": "paraphrased",
-          "prompt": "Build an internal HR tool that makes the first 90 days of every new hire visible, actionable and measurable: detect risk, explain it in plain language, act on it with follow-ups, and verify whether the follow-ups worked.",
-          "outcome": "initial application (Next.js + Prisma + PostgreSQL, Dockerized)"
-        },
-        {
-          "id": 2,
-          "source": "paraphrased",
-          "prompt": "Verify the full API CRUD surface and both primary user workflows end to end against the running app.",
-          "outcome": "API audit and workflow verification (no code change)"
-        },
-        {
-          "id": 3,
-          "source": "paraphrased",
-          "prompt": "Can we detect quiet departures — people who left within their first 90 days even though their check-in feedback was healthy — and surface managers who show a pattern of them?",
-          "outcome": "commit 98a470a"
-        },
-        {
-          "id": 4,
-          "source": "paraphrased",
-          "prompt": "Document the system architecture: problem, intended users, workflows, component responsibilities, a full entity relationship diagram, and how data moves through the app.",
-          "outcome": "commit 8b5b52a (ARCHITECTURE.md)"
-        },
-        {
-          "id": 5,
-          "source": "paraphrased",
-          "prompt": "Make the README work from a fresh clone: env file creation, Prisma client generation on install, Docker build fixes.",
-          "outcome": "commits d7dfcfc, 2b6ffee, 7d26a88"
-        },
-        {
-          "id": 6,
-          "source": "paraphrased",
-          "prompt": "Be honest about what the 'AI' is: the risk summaries are deterministic, not machine learning — fix the wording everywhere.",
-          "outcome": "commits 541fd74, e404fd6"
-        },
-        {
-          "id": 7,
-          "source": "paraphrased",
-          "prompt": "Every action should confirm what happened — add success and error feedback banners for creating, editing, completing and deleting.",
-          "outcome": "commit 366193c"
-        },
-        {
-          "id": 8,
-          "source": "paraphrased",
-          "prompt": "A hire on day one must never show as overdue or at risk — add a grace window before overdue counts as a signal.",
-          "outcome": "commit 706f43d"
-        },
-        {
-          "id": 9,
-          "source": "paraphrased",
-          "prompt": "Rename the app to something HR-appropriate and impactful — 'New Hire Success' — consistently across UI, containers, database and docs.",
-          "outcome": "commit 976486c"
-        },
-        {
-          "id": 10,
-          "source": "paraphrased",
-          "prompt": "Add autocomplete suggestions to the hire form for role, department and manager, sourced from existing data.",
-          "outcome": "commit 4959e3d"
-        },
-        {
-          "id": 11,
-          "source": "paraphrased",
-          "prompt": "Completing a task from a stale browser tab shows a generic warning — make it explain that the page is out of date and should be refreshed.",
-          "outcome": "commit 873b0ae"
-        },
-        {
-          "id": 12,
-          "source": "paraphrased",
-          "prompt": "For high-stake roles, only role-critical overdue tasks (manager training, goal-setting, first delivery) should count as risk signals; routine tasks like compliance training should show as pending, never as an emergency.",
-          "outcome": "commit 487d330"
-        }
-      ]
+      "n": 1,
+      "timestamp": "2026-12-09T20:47:28Z",
+      "prompt": "i want to make an website for internal HR team for any company and the problem it is solving is since i am from HR i usually see that many new hires leave in their first 90 days, and the warning signs, like incomplete onboarding or low satisfaction at check ins, get missed because they are tracked in emails and spreadsheets. Here the fault is not of HR team but it simply just goes as not important.\n\nwarning signs like the manager is not good, teammates are not friendly, work environment is not good. so the check ins should ask about these three.\n\n\nSo i want to build a system which will have:\n- add, edit and remove new hires\n- onboarding tasks for each new hire that HR can mark done\n- check ins at day 30, 60 and 90\n- a page for each employee showing their tasks, check ins and if they are at risk\n- Dashboard: how many hires are on track vs at risk, average check-in scores, task completion rate\n- At risk flag: automatic, based on the warning signs (for example, a score of 2 or below, or 2+ overdue tasks)\n\n\nAnd we're going to put in some basic tools in here like Prisma for the storage of data in a Postgres database. We can start off with a basic schema that stores this information",
+      "commit": "624ea96 (initial build: hires, tasks, 30/60/90 check-ins, employee page, dashboard, risk flag)"
     },
     {
-      "phase": "Working session of 2026-12-14",
-      "prompts": [
-        {
-          "id": 13,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "can you also add on the hire page a filter list like by manager, by employee id, by team, by position etc..",
-          "outcome": "commit d9bb4e0 — Hires page filter bar (search, manager, department, role, status)"
-        },
-        {
-          "id": 14,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "i dont see example for critical task employee",
-          "outcome": "commit c363299 — seeded demo hires Marco Reyes (key task overdue -> At risk) and Ingrid Novel (routine overdue -> On track)"
-        },
-        {
-          "id": 15,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "Continue if you have next steps, or stop and ask for clarification if you are unsure how to proceed.",
-          "outcome": "continued the demo-hire work (seed fixes and verification)"
-        },
-        {
-          "id": 16,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "do the next move",
-          "outcome": "finished the demo-hire seeding (forceCompleted support in the seed)"
-        },
-        {
-          "id": 17,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "i wrote this in the check in for manger \"My manager doesnt have much time i barely see her\" and th AI says neutral tone / manager Neutral tone, no strong signals. — its not neutral tone ..",
-          "outcome": "commit 4145691 — sentiment lexicon catches manager-availability signals, no-apostrophe negations, supported/guidance word family"
-        },
-        {
-          "id": 18,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "is it possible to use an exisiting rnn model to just interpret the tone of the comment",
-          "outcome": "design discussion — recommended a small offline transformer (DistilBERT via transformers.js) instead of an RNN; no code change yet"
-        },
-        {
-          "id": 19,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "yes because i am testing different statements and it is not capturing the emotion",
-          "outcome": "commit 18ef78c — AI_PROVIDER=local: offline DistilBERT scores comment tone, pre-baked into the Docker image, keyword fallback kept"
-        },
-        {
-          "id": 20,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "Flagged hires, one by one — can you have filter here and remove the word one by one",
-          "outcome": "commit 4e25378 — Impact page: 'Flagged hires' section with search/manager/department/outcome/follow-up filters"
-        },
-        {
-          "id": 21,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "remove the manager hire and impact because it is twice on main page",
-          "outcome": "commit 04455f4 — removed the duplicate Impact / Manage hires buttons from the Overview page"
-        },
-        {
-          "id": 22,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "do you think the manager signal and department signal feature we added can be in the workflow somehwere? as those are signs of risk",
-          "outcome": "design discussion — three options proposed; option A recommended (actionable pattern cards)"
-        },
-        {
-          "id": 23,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "okay do A",
-          "outcome": "commit d168224 — pattern cards create bulk follow-up actions (manager coaching, skip-levels, workload triage) with dedup"
-        },
-        {
-          "id": 24,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "okay is everything updated?",
-          "outcome": "verified commits, docs, containers and pages; docs updated for the new features (bdb5542)"
-        },
-        {
-          "id": 25,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "i am unable to open the impact page",
-          "outcome": "commit fb8e71f — fixed the crash: follow-up filter labels used the wrong key ('in-progress' instead of the outcome engine's 'open')"
-        },
-        {
-          "id": 26,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "just to make sure does my read me have this: Application name and description / Intended users and use cases / Required technologies and dependencies / Environment variable names and safe example values / Instructions for starting the application / Instructions for running migrations and seeds / Local application access URLs / Instructions for reproducing the primary user workflows",
-          "outcome": "commit e680483 — README audit against the rubric; migrations and seed instructions made explicit"
-        },
-        {
-          "id": 27,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "whats my commit SHA",
-          "outcome": "informational — e6804836456918f77f4a2d2ee169001969062308 at the time"
-        },
-        {
-          "id": 28,
-          "source": "verbatim",
-          "date": "2026-12-14",
-          "prompt": "can you make a prompt log and commit it in the github as json file",
-          "outcome": "this file"
-        }
-      ]
+      "n": 2,
+      "timestamp": "2026-12-10T19:11:21Z",
+      "prompt": "this is nice but i i feel that this is not impactful can you suggest something which would also have automation as in todays world most of companies have this but its just that they dont use it. i want features that will actually use AI and make sure it is done can you suggest soemthing like that",
+      "commit": "624ea96 (automation + AI features proposed and built)"
+    },
+    {
+      "n": 3,
+      "timestamp": "2026-12-10T19:38:42Z",
+      "prompt": "okay so there are a lot of features that you have added can you explain me one by one and i will decide whether to keep it or not"
+    },
+    {
+      "n": 4,
+      "timestamp": "2026-12-10T19:41:03Z",
+      "prompt": "drop 12 as it doesnt have any major need or purpose its just making process longer",
+      "commit": "624ea96 (removed pre-check-in agendas)"
+    },
+    {
+      "n": 5,
+      "timestamp": "2026-12-10T19:43:04Z",
+      "prompt": "the AI risk summary is not giving AI based summary so you can change the name to simple risk summary and also change it to simple levels like low / medium / high, or needs attention, which is easier for HR to read rather than numbers or scores",
+      "commit": "624ea96 (renamed to Risk summary; Low/Medium/High levels)"
+    },
+    {
+      "n": 6,
+      "timestamp": "2026-12-10T22:12:47Z",
+      "prompt": "next i want to add one more feature. leadership will need to know whether following up with new hires helps or not, to decide at the first place whether to keep this process or not. lets say if they need to intervene at some point, are they able to make any impact by taking the employees feedback at say the 60 day checkpoint and whether it worked or not.",
+      "commit": "624ea96 (impact measurement)"
+    },
+    {
+      "n": 7,
+      "timestamp": "2026-12-10T22:13:31Z",
+      "prompt": "so when someone leaves the company HR should record when they left and the reason. reasons like manager is not good, work culture is not a fit, the team is not compatible/friendly, plus pay and personal reasons.",
+      "commit": "624ea96 (departure date + reason)"
+    },
+    {
+      "n": 10,
+      "timestamp": "2026-12-10T22:17:22Z",
+      "prompt": "wait let me tell you exactly what i want in that dashboard - a reason wise chart, like left for pay 10 people, left for team issues 6 people\n- the 90 day retention rate\n- at risk hires who got follow up actions vs the ones who didn't, and how many stayed in each group",
+      "commit": "624ea96 (Impact dashboard)"
+    },
+    {
+      "n": 11,
+      "timestamp": "2026-12-10T22:19:09Z",
+      "prompt": "currnelty there are two dashboard one id for leadership to analyse and another is maybe for the HR team to scan can we name it accordingly",
+      "commit": "624ea96 (HR dashboard vs leadership report)"
+    },
+    {
+      "n": 12,
+      "timestamp": "2026-12-10T22:20:31Z",
+      "prompt": "i dont see reason wise chart"
+    },
+    {
+      "n": 13,
+      "timestamp": "2026-12-10T22:22:21Z",
+      "prompt": "okay got it can you  update the demo data so it has people who stayed and people who left in both groups, so the comparison shows something. if there are only a few hires, show a small note so the numbers aren't misleading."
+    },
+    {
+      "n": 14,
+      "timestamp": "2026-12-10T22:25:05Z",
+      "prompt": "again i feel the sample data is very small making it hard to read what exactly th tables/chrts are doing can you increase the datasize"
+    },
+    {
+      "n": 15,
+      "timestamp": "2026-12-10T22:25:57Z",
+      "prompt": "okay now lets revise what we have done so far"
+    },
+    {
+      "n": 16,
+      "timestamp": "2026-12-10T22:30:47Z",
+      "prompt": "yes continue with bigger dataset and also this is demo data, so the result shows how the report works, not a real finding.",
+      "commit": "624ea96 (bigger demo dataset)"
+    },
+    {
+      "n": 17,
+      "timestamp": "2026-12-10T22:31:49Z",
+      "prompt": "is there any specifc reason why you are crashing do i restart?"
+    },
+    {
+      "n": 18,
+      "timestamp": "2026-12-10T22:33:52Z",
+      "prompt": "also can you explain me me how you calculate all the percentage like retention rate, risk score etc.."
+    },
+    {
+      "n": 19,
+      "timestamp": "2026-12-10T22:35:05Z",
+      "prompt": "wait a hire only counts as recovered if their scores improved and they didn't leave before day 90.",
+      "commit": "624ea96 (recovered = improved scores AND stayed past day 90)"
+    },
+    {
+      "n": 20,
+      "timestamp": "2026-12-10T22:36:06Z",
+      "prompt": "i also feeel the manager reason should be strong enough so it should be counted like a low manager score count more than the other two.",
+      "commit": "624ea96 (manager scores weigh more)"
+    },
+    {
+      "n": 21,
+      "timestamp": "2026-12-10T22:37:08Z",
+      "prompt": "okay now explain in short what we have done so far"
+    },
+    {
+      "n": 22,
+      "timestamp": "2026-12-10T22:39:55Z",
+      "prompt": "if its a good hire and has no problem you can reduce that content and make it one table i see currently they are in both dashboard and i also dont want extensive list of employees in both make it as simple as possible"
+    },
+    {
+      "n": 23,
+      "timestamp": "2026-12-10T22:40:47Z",
+      "prompt": "remove all unneccesary explaination like demo data i dont need definitions keep less wordings"
+    },
+    {
+      "n": 24,
+      "timestamp": "2026-12-11T00:39:39Z",
+      "prompt": "okay now can you update the docker by adding both app and database in it",
+      "commit": "624ea96 (app + database in Docker Compose)"
+    },
+    {
+      "n": 25,
+      "timestamp": "2026-12-11T00:51:59Z",
+      "prompt": "there is no prisma in the docker file. can you create it"
+    },
+    {
+      "n": 26,
+      "timestamp": "2026-12-11T00:53:30Z",
+      "prompt": "there is no migration happening. i checked and prisma/migrations doesnt exist, and docker is using db push",
+      "commit": "624ea96 (checked-in migrations, migrate deploy)"
+    },
+    {
+      "n": 27,
+      "timestamp": "2026-12-11T00:55:08Z",
+      "prompt": "wait what happened?are you still working?"
+    },
+    {
+      "n": 28,
+      "timestamp": "2026-12-11T00:58:30Z",
+      "prompt": "okay i want to change the name of this project it shouldnt be first 90 give me options"
+    },
+    {
+      "n": 29,
+      "timestamp": "2026-12-11T01:00:02Z",
+      "prompt": "the three tabs also should be named something different. suggest me like new hire, hr dashboard, leadership that doesnt sound right"
+    },
+    {
+      "n": 32,
+      "timestamp": "2026-12-11T01:01:47Z",
+      "prompt": "okay before we move forward can you update this all in github"
+    },
+    {
+      "n": 33,
+      "timestamp": "2026-12-11T01:04:38Z",
+      "prompt": "what should i name the repo"
+    },
+    {
+      "n": 34,
+      "timestamp": "2026-12-11T01:04:51Z",
+      "prompt": "new hire analaysis ?"
+    },
+    {
+      "n": 35,
+      "timestamp": "2026-12-11T01:05:18Z",
+      "prompt": "https://github.com/pshah13-collab/new-hire-analysis"
+    },
+    {
+      "n": 36,
+      "timestamp": "2026-12-11T01:06:49Z",
+      "prompt": "wait wh do i see inventroy tool one in here ?",
+      "commit": "9a4ac18"
+    },
+    {
+      "n": 37,
+      "timestamp": "2026-12-11T01:07:30Z",
+      "prompt": "just keep the hr onbaording folder in front no need to make folder for it",
+      "commit": "d95bb91"
+    },
+    {
+      "n": 38,
+      "timestamp": "2026-12-11T01:14:08Z",
+      "prompt": "also can you make every where new hire analysis it is different everywhere",
+      "commit": "b73292d"
+    },
+    {
+      "n": 39,
+      "timestamp": "2026-12-11T01:16:13Z",
+      "prompt": "can you also add MIT license i see that missing in the repo",
+      "commit": "6aee356"
+    },
+    {
+      "n": 40,
+      "timestamp": "2026-12-11T01:17:39Z",
+      "prompt": "okay can you confirm that we build this and everything is in this way Application framework\tNext.jsProgramming language\tTypeScript\nUser interface\tReact through Next.js\nServer-side communication\tAPI endpoints\nObject-relational mapper\tPrisma\nDatabase\tPostgreSQL\nContainerization\tDocker\nVersion control\tGit and GitHub"
+    },
+    {
+      "n": 41,
+      "timestamp": "2026-12-11T01:18:24Z",
+      "prompt": "does the application interface covers this -  Users must be able to interact with the application through clearly identifiable actions, navigate its relevant functionality, and receive meaningful feedback when performing operations.\n\nThe interface should be designed for the intended user and use case."
+    },
+    {
+      "n": 42,
+      "timestamp": "2026-12-11T01:22:12Z",
+      "prompt": "i noticed the seed fills every table except the risk summaries . those only show up after clicking generate risk summary, so after a fresh setup that table is empty.can you seed risk summaries for some of the hires, a mix of low, medium and high.",
+      "commit": "78b20af"
+    },
+    {
+      "n": 43,
+      "timestamp": "2026-12-11T19:02:47Z",
+      "prompt": "is .env.example commited i dont see it in the github",
+      "commit": "bbfafc3"
+    },
+    {
+      "n": 44,
+      "timestamp": "2026-12-11T19:08:14Z",
+      "prompt": "okay now i want to prepare the readme for someone who wants to use it as an HR. \n\npurpose: to solve the after hiring process. many a times an employee leaves and there is no valid reason, or even if there are trackers and checklists for everyone, there is no bigger picture or action taken to solve it. we just have analysis of employee feedback. so this tool is made to make sure that HR looks at it every day, and the UI is pretty simple to understand.\n\n\nwho it's for: HR coordinators / HR business partners who onboard new hires, and HR leadership who need to see if the follow ups are working.\n\n\nlist the 5 workflows, each with a small explanation of why it is there, and numbered steps so someone can try it themselves:\n1. onboard a new hire\n2. track onboarding tasks\n3. run a check-in\n4. act on risk (risk summary + action plan)\n5. measure impact (record departures + impact page)\n\n\nimpact is what we are focusing on. insights are generated every day and i have kept that feature but just assigned it to AI so the work can be easy. so call the leadership page \"Impact\" everywhere, not \"Insights\".",
+      "commit": "7007d87"
+    },
+    {
+      "n": 45,
+      "timestamp": "2026-12-11T19:09:37Z",
+      "prompt": "do we have explicit feature for HR to take action, right now i see only insight as major. suggest me feature for HR or manager to take actions. We want to make difference and not just generate insightt that AI is already doing in form of generating summary.",
+      "commit": "4994f9e"
+    },
+    {
+      "n": 46,
+      "timestamp": "2026-12-11T19:15:09Z",
+      "prompt": "can onboarding tasks also be automated. like i dont want to manually as an HR do it.",
+      "commit": "29c094e"
+    },
+    {
+      "n": 47,
+      "timestamp": "2026-12-11T19:17:30Z",
+      "prompt": "i also want hight stake postions like leads/managaers on priority. Though all employees are equal but high steak positions which are hard to find later need to be retained any ways so can you make sure there is a disticntion",
+      "commit": "4d62a28"
+    },
+    {
+      "n": 48,
+      "timestamp": "2026-12-11T19:21:37Z",
+      "prompt": "The comparison leadership asked for remove this i dont need this",
+      "commit": "4d62a28"
+    },
+    {
+      "n": 49,
+      "timestamp": "2026-12-11T19:29:04Z",
+      "prompt": "it keeps on crashing"
+    },
+    {
+      "n": 50,
+      "timestamp": "2026-12-11T19:33:03Z",
+      "prompt": "do you want the diagnostic id to solve it ?"
+    },
+    {
+      "n": 51,
+      "timestamp": "2026-12-11T21:30:11Z",
+      "prompt": "okay so as an HR if i want to explain this to someone what all points are covered?"
+    },
+    {
+      "n": 52,
+      "timestamp": "2026-12-11T21:32:33Z",
+      "prompt": "i still think it is missing the perspectiv of lets say everything is done all checklist in complted but stll the employee leaves the job. this is more indirect and rare sitatuion but it has somthing attached maybe the manager for that position is not good and despite of good fedback anyone under that manager leaves",
+      "commit": "98a470a"
+    },
+    {
+      "n": 53,
+      "timestamp": "2026-12-11T21:39:18Z",
+      "prompt": "okay on the API side is everything in theis order, following database operations through its API endpoints:\n\nCreate records.\n\n\nRetrieve records.\n\n\nUpdate existing records.\n\n\nDelete records.\n\n\nDatabase operations must be performed through Prisma. The user interface must not connect directly to PostgreSQL.\n\n\nAPI endpoints must validate relevant inputs and return appropriate responses for successful and unsuccessful operations."
+    },
+    {
+      "n": 56,
+      "timestamp": "2026-12-11T22:01:51Z",
+      "prompt": "making sure if opur workflow also has - A user creates a project and assigns tasks to it.\n\nA user updates task progress and retrieves the project's current status.\n\n\nYour workflows must demonstrate communication between the user interface, API endpoints, Prisma, and PostgreSQL.\n\n\nAt least one workflow must retrieve and display related data from multiple database models."
+    },
+    {
+      "n": 57,
+      "timestamp": "2026-12-11T22:03:50Z",
+      "prompt": "great now i also want to make sure that i understood correctly there are two workflows one is the add hire one and another is the manager can update the status as in the task that is completed from managers side?"
+    },
+    {
+      "n": 58,
+      "timestamp": "2026-12-11T22:05:02Z",
+      "prompt": "is everyhting up to date and pushed on github?"
+    },
+    {
+      "n": 59,
+      "timestamp": "2026-12-11T22:08:10Z",
+      "prompt": "okay now as discussed earlier about the purpose and user friendly and all it just needs to be structured. for that we need to make an architcture diagram covering \nThe problem the application addresses.\n\nThe intended users.\n\n\nThe primary user workflows.\n\n\nThe responsibilities of the application components.\n\n\nThe relationships between your database models.\n\n\nHow information moves from the user interface to the database and back. Include a system architecture diagram and an entity relationship diagram representing your implemented application.\n\n\nThese diagrams must accurately reflect the submitted source code rather than a proposed future implementation.",
+      "commit": "8b5b52a"
+    },
+    {
+      "n": 60,
+      "timestamp": "2026-12-11T22:17:05Z",
+      "prompt": "can you also add relation based diagram  to the readme that will help to understand us better. matching to our schema.",
+      "commit": "0af8861"
+    },
+    {
+      "n": 61,
+      "timestamp": "2026-12-11T22:30:21Z",
+      "prompt": "okay i am testing everything right now can you quickly give me terminal codes to do so docker, migration, seed etc.."
+    },
+    {
+      "n": 62,
+      "timestamp": "2026-12-11T22:31:34Z",
+      "prompt": "i ran this and i tried the readme from a fresh clone and followed option B step by step. npx prisma migrate deploy failed with this error:\n\nFailed to load config file \"/Users/pooxa/Desktop/readme-test\" as a Typ\neScript/JavaScript module. Error: PrismaConfigEnvError: Missing requir\ned environment variable: DATABASE_URL\n\n\n\n\ncan you fix this",
+      "commit": "d7dfcfc, 2b6ffee"
+    },
+    {
+      "n": 63,
+      "timestamp": "2026-12-11T22:43:49Z",
+      "prompt": "i am still getting error can you give me terminal codes one by one i think that will work"
+    },
+    {
+      "n": 64,
+      "timestamp": "2026-12-11T22:44:53Z",
+      "prompt": "okay got that"
+    },
+    {
+      "n": 65,
+      "timestamp": "2026-12-11T22:45:08Z",
+      "prompt": "# Database (docker-compose.yml runs Postgres on port 5434)\nDATABASE_URL=\"postgresql://hr:hr@localhost:5434/new_hi\nre_analysis?schema=public\""
+    },
+    {
+      "n": 66,
+      "timestamp": "2026-12-11T22:45:31Z",
+      "prompt": "✔ Container new-hire-analysis-db Running         0.0sNAME                    IMAGE                   COMMAN\nD                  SERVICE   CREATED          STATUS\n                  PORTS\nnew-hire-analysis-app   new-hire-analysis-app   \"docke\nr-entrypoint.s…\"   app       3 minutes ago    Up 3 min\nutes              0.0.0.0:3003->3000/tcp, [::]:3003->3\n000/tcp\nnew-hire-analysis-db    postgres:16-alpine      \"docke\nr-entrypoint.s…\"   db        11 minutes ago   Up 11 mi\nnutes (healthy)   0.0.0.0:5434->5432/tcp, [::]:5434->5\n432/tcp"
+    },
+    {
+      "n": 67,
+      "timestamp": "2026-12-11T22:45:40Z",
+      "prompt": "done"
+    },
+    {
+      "n": 68,
+      "timestamp": "2026-12-11T22:45:53Z",
+      "prompt": "done"
+    },
+    {
+      "n": 69,
+      "timestamp": "2026-12-11T22:46:05Z",
+      "prompt": "done"
+    },
+    {
+      "n": 70,
+      "timestamp": "2026-12-11T22:47:11Z",
+      "prompt": "done great"
+    },
+    {
+      "n": 71,
+      "timestamp": "2026-12-11T22:47:47Z",
+      "prompt": "great now update the readme and push it",
+      "commit": "7d26a88"
+    },
+    {
+      "n": 72,
+      "timestamp": "2026-12-11T22:48:46Z",
+      "prompt": "just to confirm th e risk summary you generate is it AI or you just compile information you have?",
+      "commit": "541fd74"
+    },
+    {
+      "n": 73,
+      "timestamp": "2026-12-11T22:49:25Z",
+      "prompt": "okay is this mentioned in our readme?"
+    },
+    {
+      "n": 74,
+      "timestamp": "2026-12-11T22:49:58Z",
+      "prompt": "okay and if there is anywhere AI risk sumary then change to risk summary",
+      "commit": "e404fd6"
+    },
+    {
+      "n": 75,
+      "timestamp": "2026-12-11T22:51:30Z",
+      "prompt": "is the readme updated with all the tables, models..?"
+    },
+    {
+      "n": 76,
+      "timestamp": "2026-12-11T22:52:30Z",
+      "prompt": "wait let me check i dont see the i dont see a table of the environment variables in the readme. can you add one with each variable's name, what it is for, and a safe example value.",
+      "commit": "ee99364"
+    },
+    {
+      "n": 77,
+      "timestamp": "2026-12-14T18:29:51Z",
+      "prompt": "okay i am playing around with the webpage and i foung that there is no clear marks for lets say i have added a hire there it confirms me like successful or if any error then invalid or something like that.",
+      "commit": "366193c"
+    },
+    {
+      "n": 78,
+      "timestamp": "2026-12-14T18:34:51Z",
+      "prompt": "okay so another error i can spot is that as soon as i add a new hire it automatically shows at risk. It is not possible that from day 1 its as risk since they have not completed the task. there should be a window for task completion and then it goes to risk or not risk",
+      "commit": "706f43d"
+    },
+    {
+      "n": 79,
+      "timestamp": "2026-12-14T18:38:30Z",
+      "prompt": "when i am trying to complete a task it gives me this warning - Could not update the task. Please try again.",
+      "commit": "873b0ae"
+    },
+    {
+      "n": 80,
+      "timestamp": "2026-12-14T18:41:27Z",
+      "prompt": "okay while i chek taht can you have auto suggestions on or maybe drop down for selecting department and manager and role",
+      "commit": "4959e3d"
+    },
+    {
+      "n": 81,
+      "timestamp": "2026-12-14T18:57:48Z",
+      "prompt": "can we name the app something impacful i dont want it to be new hire analysis.. suggest options",
+      "commit": "976486c"
+    },
+    {
+      "n": 82,
+      "timestamp": "2026-12-14T21:21:36Z",
+      "prompt": "i also feel that lets say its a higher risk role and for that person the priority of task should be based on the role, as in if he is say manager, manager training is important so if he/she has not completed that than risk overdue is important, otherwise lts say he/she has compliance training pending and its not that important for a high stake role as they have other much important task to be done then it should show pending but not like emergency that it will leave the comapny.",
+      "commit": "487d330"
+    },
+    {
+      "n": 83,
+      "timestamp": "2026-12-14T21:26:30Z",
+      "prompt": "can you also add on the hire page a filter list like by manager, by employee id, by team, by position etc..",
+      "commit": "d9bb4e0"
+    },
+    {
+      "n": 84,
+      "timestamp": "2026-12-14T21:35:52Z",
+      "prompt": "i dont see example for critical task employee",
+      "commit": "c363299"
+    },
+    {
+      "n": 87,
+      "timestamp": "2026-12-14T21:37:40Z",
+      "prompt": "do the next move"
+    },
+    {
+      "n": 88,
+      "timestamp": "2026-12-14T21:40:26Z",
+      "prompt": "do the next move  the 6 points you said in summary"
+    },
+    {
+      "n": 89,
+      "timestamp": "2026-12-14T21:50:46Z",
+      "prompt": "i wrote this in the check in for manger \"“My manager doesnt have much time i barely see her”\" and th AI says neutral tone\nmanager\nNeutral tone, no strong signals.\" its not neutral tone ..",
+      "commit": "4145691"
+    },
+    {
+      "n": 90,
+      "timestamp": "2026-12-14T21:52:43Z",
+      "prompt": "is it possible to use an exisiting rnn model to just interpret the tone of the comment"
+    },
+    {
+      "n": 91,
+      "timestamp": "2026-12-14T21:54:17Z",
+      "prompt": "yes because i am testing different statements and it is not capturing the emotion",
+      "commit": "18ef78c"
+    },
+    {
+      "n": 92,
+      "timestamp": "2026-12-14T22:10:42Z",
+      "prompt": "Flagged hires, one by onecan you have filter here and remove the word one by one",
+      "commit": "4e25378"
+    },
+    {
+      "n": 93,
+      "timestamp": "2026-12-14T22:22:03Z",
+      "prompt": "remove the manager hire and  impact because it is twice on main page",
+      "commit": "04455f4"
+    },
+    {
+      "n": 94,
+      "timestamp": "2026-12-14T22:24:24Z",
+      "prompt": "do you think the manager signal and department signal feature we added can be in the workflow somehwere? as those are signs of risk"
+    },
+    {
+      "n": 95,
+      "timestamp": "2026-12-14T22:25:12Z",
+      "prompt": "okay do A",
+      "commit": "d168224"
+    },
+    {
+      "n": 96,
+      "timestamp": "2026-12-14T23:13:27Z",
+      "prompt": "okay is everything updated?",
+      "commit": "bdb5542"
+    },
+    {
+      "n": 97,
+      "timestamp": "2026-12-14T23:14:00Z",
+      "prompt": "i am unable to open the impact page",
+      "commit": "fb8e71f"
+    },
+    {
+      "n": 98,
+      "timestamp": "2026-12-15T00:57:33Z",
+      "prompt": "just to make sure does my read me have this Application name and description.\n\nIntended users and use cases.\n\n\nRequired technologies and dependencies.\n\n\nEnvironment variable names and safe example values.\n\n\nInstructions for starting the application.\n\n\nInstructions for running migrations and seeds.\n\n\nLocal application access URLs.\n\n\nInstructions for reproducing the primary user workflows.",
+      "commit": "e680483"
+    },
+    {
+      "n": 99,
+      "timestamp": "2026-12-15T00:59:25Z",
+      "prompt": "whats my commit SHA"
     }
   ]
 }
